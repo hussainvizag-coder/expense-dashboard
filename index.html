@@ -75,8 +75,6 @@ select{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);bord
 .trio b{display:block;font-weight:400;font-size:24px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .trio span{font-size:13px;color:var(--muted)}
 .bars{display:flex;flex-direction:column;gap:8px}
-.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:15px}
-.bar.off{display:none}
 .bar em{font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar em small{color:var(--muted);font-size:13px;margin-left:6px}
 .bar .t{grid-column:1/-1;height:6px;background:var(--faint);border-radius:3px;overflow:hidden}
@@ -107,11 +105,49 @@ body.dragging .drop{background:var(--panel);transform:scale(1.01)}
 .overlay{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:rgba(10,37,64,.86);font-size:24px;font-weight:300;opacity:0;pointer-events:none;transition:opacity .18s var(--ease)}
 body.dragging .overlay{opacity:1}
 .rise{animation:rise .5s var(--ease) backwards}
+@keyframes sheet{from{transform:translateY(100%)}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 footer{padding:28px 0 48px;color:var(--muted);font-size:13px}
+.bar{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:15px;padding:6px 8px;margin:0 -8px;border-radius:8px;cursor:pointer;transition:background .18s var(--ease)}
+.bar:hover{background:var(--panel)}.bar:focus-visible{outline:2px solid var(--sky)}
+.bar.off{display:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.tools .note{margin:0 0 0 auto}
+td .btn{min-height:36px;padding:0 12px;font-size:14px}
+dialog{border:0;padding:0;background:var(--panel);color:var(--ink);border-radius:18px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 24px 64px rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(4,16,30,.62)}
+dialog[open]{animation:pop .22s var(--ease)}dialog[open]::backdrop{animation:fade .22s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}}@keyframes fade{from{opacity:0}}
+.ed{padding:20px;display:grid;gap:14px}
+.ed h2{margin:0}
+.field{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.ed input[type=text],.ed input[type=number],.ed select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--faint);border-radius:10px;min-height:44px;padding:0 12px;width:100%}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:3px}
+.seg label{position:relative;min-height:40px;display:grid;place-items:center;border-radius:9px;cursor:pointer;color:var(--muted);font-size:15px;transition:background .18s var(--ease),color .18s var(--ease)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--panel2);color:var(--ink)}
+.seg label:has(input:focus-visible){outline:2px solid var(--sky)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:14px;min-height:40px;padding:0 14px}
+.chip[aria-pressed=true]{background:var(--sky);color:var(--bg);box-shadow:none}
+.chip[aria-pressed=true]:hover{background:#b3e2ff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.preview{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--muted);margin:0}
+.preview b{color:var(--ink);font-weight:600}
+.preview b.neg{color:var(--pink)}.preview b.pos{color:var(--sky)}
+.edfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.edfoot .sp{flex:1}
+.danger{color:var(--pink)!important}
+.err-t{color:var(--pink);font-size:14px;margin:0}
+.err-t:empty{display:none}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;min-height:52px;font-size:15px;box-shadow:0 12px 32px rgba(0,0,0,.4);opacity:0;transform:translate(-50%,16px);pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease)}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast button{all:unset;cursor:pointer;font-weight:600;color:#0a5fa8;min-height:40px;padding:0 12px;border-radius:9px}
+.toast button:focus-visible{outline:2px solid var(--bg)}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){padding-left:0}.src{display:none}}
-@media(max-width:600px){.kpi b{font-size:clamp(20px,6.2vw,28px)}.fig{min-height:280px}.fig.short{min-height:130px}.trio b{font-size:19px}.trio{gap:8px}.trio div{padding:10px}.drop{grid-template-columns:minmax(0,1fr)}h2{font-size:24px}}
+@media(max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:18px 18px 0 0;max-height:92dvh}dialog[open]{animation:sheet .26s var(--ease)}.ed{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.tools .note{margin:0;flex-basis:100%}.kpi b{font-size:clamp(20px,6.2vw,28px)}.fig{min-height:280px}.fig.short{min-height:130px}.trio b{font-size:19px}.trio{gap:8px}.trio div{padding:10px}.drop{grid-template-columns:minmax(0,1fr)}h2{font-size:24px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
 </style>
 </head>
@@ -159,6 +195,7 @@ footer{padding:28px 0 48px;color:var(--muted);font-size:13px}
         <button class="btn ghost icon" id="next" type="button" aria-label="Next month">›</button>
       </div>
       <div class="trio" id="trio"></div>
+      <div class="tools"><button class="btn ghost" type="button" data-add>+ Add item</button><span class="note">Tap an item to change its amount.</span></div>
       <div class="bars" id="bars"></div>
     </div>
     <div>
@@ -172,11 +209,18 @@ footer{padding:28px 0 48px;color:var(--muted);font-size:13px}
   <section class="band" style="padding-top:0">
     <h2>All line items</h2>
     <p class="note" id="tblNote" style="margin:0 0 12px"></p>
+    <div class="tools">
+      <button class="btn" type="button" data-add>+ Add item</button>
+      <button class="btn ghost" type="button" id="addMonth">+ Add a month</button>
+      <button class="btn ghost" type="button" id="dropMonth">Remove last month</button>
+      <button class="btn ghost" type="button" id="undo" disabled>Undo</button>
+      <span class="note" id="sync">Changes are saved on this device.</span>
+    </div>
     <div class="scroll"><table id="tbl"></table></div>
   </section>
 
   <section class="band" id="upload" style="padding-top:0">
-    <h2>Load a new spreadsheet</h2>
+    <h2>Spreadsheet</h2>
     <div class="drop">
       <div>
         <p style="margin:0">Drop an Excel or CSV file here, or choose one. Lay it out like the original:</p>
@@ -185,10 +229,11 @@ footer{padding:28px 0 48px;color:var(--muted);font-size:13px}
           <li>One expense per row, then a row named <b>Total - Expenses</b>.</li>
           <li>Income rows after it (salary, other income), then <b>Total Income</b> and <b>Net Position</b> if you like.</li>
         </ol>
-        <p class="note" style="margin:10px 0 0">The file is read on this device and saved in this browser only, so it is still here next time you open the page. Totals are recalculated from the rows.</p>
+        <p class="note" style="margin:10px 0 0">The file is read on this device, not uploaded anywhere. Totals are recalculated from the rows. Download Excel saves the figures as they stand now, including your edits, in this same layout.</p>
       </div>
       <div style="display:grid;gap:10px">
         <button class="btn" id="upBtn2" type="button">Choose file</button>
+        <button class="btn ghost" id="dlBtn" type="button">Download Excel</button>
         <button class="btn ghost" id="restore" type="button" hidden>Restore original data</button>
       </div>
     </div>
@@ -196,6 +241,38 @@ footer{padding:28px 0 48px;color:var(--muted);font-size:13px}
   </section>
 </main>
 <footer><div class="wrap" id="foot"></div></footer>
+
+<dialog id="ed" aria-labelledby="edTitle">
+  <form class="ed" id="edForm" novalidate>
+    <h2 id="edTitle">Change item</h2>
+    <label class="field">Name<input type="text" id="fName" maxlength="60" autocomplete="off"></label>
+    <div class="seg" role="radiogroup" aria-label="Type">
+      <label><input type="radio" name="fType" value="exp">Expense</label>
+      <label><input type="radio" name="fType" value="inc">Income</label>
+    </div>
+    <label class="field">Amount per month, AED<input type="number" id="fAmt" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
+    <div class="field">Apply to
+      <div class="chips" id="chips">
+        <button class="btn ghost chip" type="button" data-scope="one" id="cOne">This month only</button>
+        <button class="btn ghost chip" type="button" data-scope="on" id="cOn">This month onward</button>
+        <button class="btn ghost chip" type="button" data-scope="all">All months</button>
+      </div>
+    </div>
+    <div class="two">
+      <label class="field">From<select id="fFrom"></select></label>
+      <label class="field">To<select id="fTo"></select></label>
+    </div>
+    <p class="preview" id="fPrev"></p>
+    <p class="err-t" id="fErr" role="alert"></p>
+    <div class="edfoot">
+      <button class="btn ghost danger" type="button" id="fDel">Delete item</button>
+      <span class="sp"></span>
+      <button class="btn ghost" type="button" id="fCancel">Cancel</button>
+      <button class="btn" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button type="button" id="toastU">Undo</button></div>
 
 <script>
 {
@@ -213,7 +290,7 @@ const dec = v => v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFra
 const kfmt = v => Math.abs(v) >= 1000 ? (v / 1000).toLocaleString('en-US', {maximumFractionDigits: 1}) + 'k' : String(Math.round(v));
 const nice = v => { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log10(v)); for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; };
 
-let M, sel = 0, animate = true, geo = {L: 56, R: 12, bw: 1};
+let barKey = '', M, sel = 0, animate = true, geo = {L: 56, R: 12, bw: 1};
 
 function build(d) {
   const n = d.months.length;
@@ -327,7 +404,8 @@ function timeline() {
 /* ---------- month detail ---------- */
 function detailSetup() {
   $('#mSel').innerHTML = M.months.map((m, i) => `<option value="${i}">${esc(mon(m))}</option>`).join('');
-  $('#bars').innerHTML = M.rows.map((r, j) => `<div class="bar ${r.t}" data-j="${j}"><span>${esc(r.name.trim())}</span><em></em><div class="t"><i></i></div></div>`).join('');
+  const key = M.rows.map(r => r.t + ':' + r.name).join('|');
+  if (key !== barKey) { barKey = key; $('#bars').innerHTML = M.rows.map((r, j) => `<button type="button" class="bar ${r.t}" data-j="${j}"><span>${esc(r.name.trim())}</span><em></em><div class="t"><i></i></div></button>`).join(''); }
   $('#events').innerHTML = (() => {
     const by = {}; M.events.forEach(e => (by[e.i] = by[e.i] || []).push(e));
     const list = Object.keys(by).map(Number);
@@ -360,23 +438,25 @@ function table() {
   const {months, rows, n, exp, inc} = M;
   const total = r => r.v.reduce((a, b) => a + (b || 0), 0);
   const lastOn = r => { for (let i = n - 1; i >= 0; i--) if (Math.abs(r.v[i]) > 0.005) return i; return -1; };
-  const body = rows.map(r => { const lo = lastOn(r), act = r.v.filter(v => Math.abs(v) > 0.005).length;
-    return `<tr class="${act ? '' : 'zero'}"><td>${esc(r.name.trim())}</td><td>${r.t === 'exp' ? 'Expense' : 'Income'}</td><td>${dec(r.v[sel] || 0)}</td><td>${act}</td><td>${lo < 0 ? '—' : lo === n - 1 ? 'Ongoing' : esc(mon(months[lo]))}</td><td>${num(total(r))}</td></tr>`; }).join('');
+  const body = rows.map((r, j) => { const lo = lastOn(r), act = r.v.filter(v => Math.abs(v) > 0.005).length;
+    return `<tr class="${act ? '' : 'zero'}"><td>${esc(r.name.trim())}</td><td>${r.t === 'exp' ? 'Expense' : 'Income'}</td><td>${dec(r.v[sel] || 0)}</td><td>${act}</td><td>${lo < 0 ? '—' : lo === n - 1 ? 'Ongoing' : esc(mon(months[lo]))}</td><td>${num(total(r))}</td><td><button class="btn ghost" type="button" data-j="${j}" aria-label="Edit ${esc(r.name.trim())}">Edit</button></td></tr>`; }).join('');
   const sumA = a => a.reduce((x, y) => x + y, 0);
-  $('#tbl').innerHTML = `<thead><tr><th>Item</th><th>Type</th><th>${esc(mon(months[sel]))}</th><th>Months paid</th><th>Last month</th><th>Total, ${n} months</th></tr></thead><tbody>${body}</tbody>
-  <tfoot><tr><td>Total expenses</td><td></td><td>${dec(exp[sel])}</td><td></td><td></td><td>${num(sumA(exp))}</td></tr><tr><td>Total income</td><td></td><td>${dec(inc[sel])}</td><td></td><td></td><td>${num(sumA(inc))}</td></tr><tr><td>Net position</td><td></td><td class="${inc[sel] - exp[sel] < 0 ? 'neg' : 'pos'}">${dec(inc[sel] - exp[sel])}</td><td></td><td></td><td class="${sumA(inc) - sumA(exp) < 0 ? 'neg' : 'pos'}">${num(sumA(inc) - sumA(exp))}</td></tr></tfoot>`;
+  $('#tbl').innerHTML = `<thead><tr><th>Item</th><th>Type</th><th>${esc(mon(months[sel]))}</th><th>Months paid</th><th>Last month</th><th>Total, ${n} months</th><th><span hidden>Edit</span></th></tr></thead><tbody>${body}</tbody>
+  <tfoot><tr><td>Total expenses</td><td></td><td>${dec(exp[sel])}</td><td></td><td></td><td>${num(sumA(exp))}</td><td></td></tr><tr><td>Total income</td><td></td><td>${dec(inc[sel])}</td><td></td><td></td><td>${num(sumA(inc))}</td><td></td></tr><tr><td>Net position</td><td></td><td class="${inc[sel] - exp[sel] < 0 ? 'neg' : 'pos'}">${dec(inc[sel] - exp[sel])}</td><td></td><td></td><td class="${sumA(inc) - sumA(exp) < 0 ? 'neg' : 'pos'}">${num(sumA(inc) - sumA(exp))}</td><td></td></tr></tfoot>`;
 }
 
 /* ---------- render all ---------- */
 function render(d, keepSel) {
-  M = build(d);
+  cur = d; M = build(d);
+  if (sel >= M.n) sel = M.n - 1;
   if (!keepSel) { const now = new Date(), k = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0'), at = M.months.indexOf(k); sel = at < 0 ? 0 : at; }
   headline(); drawMain(); drawNet(); timeline(); detailSetup(); setSel(sel);
-  const isOrig = d === ORIGINAL;
-  $('#src').textContent = (isOrig ? '' : 'Uploaded: ') + d.source + (d.saved ? ' · ' + d.saved : '');
+  const isOrig = !d.origin && !d.edited;
+  $('#src').textContent = (d.origin === 'upload' ? 'Uploaded: ' : '') + d.source + (d.edited ? ' · edited ' + d.edited : d.saved ? ' · ' + d.saved : '');
+  $('#dropMonth').disabled = M.n < 2;
   $('#restore').hidden = isOrig;
   $('#tblNote').textContent = `Amounts in AED. The month column follows the month you pick above.${d.check ? ' ' + d.check : ''}`;
-  $('#foot').textContent = `Source: ${d.source}, ${mon(M.months[0])} to ${mon(M.months[M.n - 1])}. Totals are summed from the line items.`;
+  $('#foot').textContent = `Source: ${d.source}${d.edited ? ', with changes made on this page' : ''}, ${mon(M.months[0])} to ${mon(M.months[M.n - 1])}. Totals are summed from the line items.`;
   animate = false;
 }
 let rT; const ro = new ResizeObserver(() => { clearTimeout(rT); rT = setTimeout(() => { drawMain(); drawNet(); setSel(sel); }, 60); });
@@ -455,9 +535,8 @@ async function handle(f) {
     let d, err;
     for (const sn of wb.SheetNames) { try { d = fromRows(XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, raw: true, defval: null}), f.name); break; } catch (e) { err = err || e; } }
     if (!d) throw err || new Error('The file has no sheets.');
-    d.saved = 'loaded ' + new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
-    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {}
-    animate = true; render(d);
+    d.saved = 'loaded ' + today(); d.origin = 'upload';
+    animate = true; $('#toastU').hidden = false; commit(d, 'Loaded ' + f.name, true);
     msg(`Loaded ${d.expenses.length} expense and ${d.income.length} income lines across ${d.months.length} months from ${f.name}.`);
     window.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   } catch (e) { msg(e.message || 'That file could not be read.', true); }
@@ -465,17 +544,201 @@ async function handle(f) {
 const fileIn = $('#file');
 $('#upBtn').onclick = $('#upBtn2').onclick = () => fileIn.click();
 fileIn.onchange = () => { handle(fileIn.files[0]); fileIn.value = ''; };
-$('#restore').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} animate = true; render(ORIGINAL); msg('Back to the original data.'); };
+$('#restore').onclick = () => { animate = true; $('#toastU').hidden = false; commit(clone(ORIGINAL), 'Back to the original data', true); msg('Back to the original data.'); };
 let dragN = 0;
 addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); dragN++; document.body.classList.add('dragging'); } });
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('dragleave', () => { if (--dragN <= 0) { dragN = 0; document.body.classList.remove('dragging'); } });
 addEventListener('drop', e => { e.preventDefault(); dragN = 0; document.body.classList.remove('dragging'); handle(e.dataTransfer?.files?.[0]); });
 
+/* ---------- manual editing ---------- */
+const clone = o => JSON.parse(JSON.stringify(o));
+const today = () => new Date().toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
+const listOf = t => t === 'exp' ? 'expenses' : 'income';
+const undoStack = [];
+function sane(d) {
+  if (!d || !Array.isArray(d.months) || !d.months.length || !d.months.every(m => /^\d{4}-\d{2}$/.test(m))) return null;
+  const n = d.months.length, rows = a => Array.isArray(a) ? a.filter(r => r && typeof r.name === 'string').map(r => ({name: r.name.slice(0, 80), v: Array.from({length: n}, (_, i) => { const x = Number(r.v && r.v[i]); return isFinite(x) ? x : 0; })})) : [];
+  return {source: String(d.source || 'Spreadsheet').slice(0, 120), months: d.months.slice(), expenses: rows(d.expenses), income: rows(d.income),
+    origin: d.origin === 'upload' ? 'upload' : undefined, saved: d.saved ? String(d.saved).slice(0, 40) : undefined, edited: d.edited ? String(d.edited).slice(0, 40) : undefined,
+    check: d.check ? String(d.check).slice(0, 200) : '', updated: Number(d.updated) || 0};
+}
+const saveLocal = () => { try { localStorage.setItem(KEY, JSON.stringify(cur)); } catch (e) {} };
+let toastT;
+function toast(text) {
+  $('#toastT').textContent = text; $('#toast').classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('on'), 6000);
+}
+function commit(d, label, isLoad) {
+  undoStack.push(JSON.stringify(cur)); if (undoStack.length > 40) undoStack.shift();
+  if (!isLoad) d.edited = today();
+  d.updated = Date.now();
+  render(d, true); saveLocal(); push();
+  $('#undo').disabled = false;
+  toast(label);
+}
+function undo() {
+  const prev = undoStack.pop(); if (!prev) return;
+  const d = JSON.parse(prev); d.updated = Date.now();
+  render(d, true); saveLocal(); push();
+  $('#undo').disabled = !undoStack.length;
+  toast('Change undone'); $('#toastU').hidden = true;
+}
+
+const dlg = $('#ed');
+let ed = null;
+const typeVal = () => (document.querySelector('input[name=fType]:checked') || {}).value || 'exp';
+function range() { let a = +$('#fFrom').value, b = +$('#fTo').value; if (a > b) [a, b] = [b, a]; return [a, b]; }
+function scopeSync() {
+  const [a, b] = range(), last = M.n - 1;
+  const which = a === sel && b === sel ? 'one' : a === sel && b === last ? 'on' : a === 0 && b === last ? 'all' : '';
+  document.querySelectorAll('#chips [data-scope]').forEach(c => c.setAttribute('aria-pressed', c.dataset.scope === which));
+  preview();
+}
+function setScope(s) {
+  const last = M.n - 1;
+  $('#fFrom').value = s === 'all' ? 0 : sel;
+  $('#fTo').value = s === 'one' ? sel : last;
+  scopeSync();
+}
+function draft() {
+  const name = $('#fName').value.trim(), raw = $('#fAmt').value.trim(), amt = raw === '' ? 0 : Number(raw), t = typeVal(), [a, b] = range();
+  if (!name) return {err: 'Give the item a name.'};
+  if (!isFinite(amt) || amt < 0) return {err: 'Enter an amount of zero or more.'};
+  const d = clone(cur); let row;
+  if (ed) {
+    row = d[listOf(ed.t)][ed.k];
+    if (t !== ed.t) { d[listOf(ed.t)].splice(ed.k, 1); d[listOf(t)].push(row); }
+  } else { row = {name, v: Array(M.n).fill(0)}; d[listOf(t)].push(row); }
+  row.name = name;
+  const amount = Math.round(amt * 100) / 100;
+  for (let i = a; i <= b; i++) row.v[i] = amount;
+  return {d, name, amount, a, b};
+}
+function preview() {
+  const x = draft(), p = $('#fPrev');
+  if (x.err) { p.textContent = x.err; return; }
+  const m = build(x.d), cnt = x.b - x.a + 1;
+  p.innerHTML = `Sets <b>${esc(aed(x.amount))}</b> for <b>${cnt === 1 ? esc(mon(M.months[x.a])) : cnt + ' months'}</b>${cnt > 1 ? ` (${esc(mon(M.months[x.a], true))} to ${esc(mon(M.months[x.b], true))})` : ''}. Net for ${esc(mon(M.months[sel]))} becomes <b class="${m.net[sel] < 0 ? 'neg' : 'pos'}">${esc(aed(m.net[sel]))}</b>, was ${esc(aed(M.net[sel]))}.`;
+}
+function openEd(j) {
+  const r = j >= 0 ? M.rows[j] : null, ne = cur.expenses.length;
+  ed = r ? {t: r.t, k: r.t === 'exp' ? j : j - ne} : null;
+  $('#edTitle').textContent = r ? 'Change ' + r.name.trim() : 'Add an item';
+  $('#fName').value = r ? r.name.trim() : '';
+  document.querySelectorAll('input[name=fType]').forEach(i => { i.checked = i.value === (r ? r.t : 'exp'); });
+  $('#fAmt').value = r ? String(Math.round((r.v[sel] || 0) * 100) / 100) : '';
+  const opts = M.months.map((m, i) => `<option value="${i}">${esc(mon(m))}</option>`).join('');
+  $('#fFrom').innerHTML = opts; $('#fTo').innerHTML = opts;
+  $('#cOne').textContent = mon(M.months[sel]) + ' only';
+  $('#cOn').textContent = mon(M.months[sel]) + ' onward';
+  $('#fDel').hidden = !r; $('#fErr').textContent = '';
+  setScope('on');
+  dlg.showModal();
+  (r ? $('#fAmt') : $('#fName')).focus();
+  if (r) $('#fAmt').select();
+}
+$('#edForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const x = draft(); if (x.err) { $('#fErr').textContent = x.err; return; }
+  dlg.close(); $('#toastU').hidden = false;
+  const cnt = x.b - x.a + 1;
+  commit(x.d, `${x.name}: ${aed(x.amount)} for ${cnt === 1 ? mon(M.months[x.a]) : cnt + ' months'}`);
+});
+$('#fDel').onclick = () => {
+  if (!ed) return;
+  const d = clone(cur), name = d[listOf(ed.t)][ed.k].name.trim();
+  d[listOf(ed.t)].splice(ed.k, 1);
+  dlg.close(); $('#toastU').hidden = false; commit(d, 'Deleted ' + name);
+};
+$('#fCancel').onclick = () => dlg.close();
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+$('#chips').addEventListener('click', e => { const c = e.target.closest('[data-scope]'); if (c) setScope(c.dataset.scope); });
+for (const id of ['#fFrom', '#fTo']) $(id).addEventListener('change', scopeSync);
+for (const id of ['#fName', '#fAmt']) $(id).addEventListener('input', () => { $('#fErr').textContent = ''; preview(); });
+document.querySelectorAll('input[name=fType]').forEach(i => i.addEventListener('change', preview));
+$('#bars').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (b) openEd(+b.dataset.j); });
+$('#tbl').addEventListener('click', e => { const b = e.target.closest('button[data-j]'); if (b) openEd(+b.dataset.j); });
+document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => openEd(-1));
+$('#addMonth').onclick = () => {
+  const d = clone(cur), [y, m] = d.months[d.months.length - 1].split('-').map(Number);
+  const nk = m === 12 ? (y + 1) + '-01' : y + '-' + String(m + 1).padStart(2, '0');
+  d.months.push(nk); for (const r of [...d.expenses, ...d.income]) r.v.push(r.v[r.v.length - 1] || 0);
+  $('#toastU').hidden = false; commit(d, `Added ${mon(nk)}, copied from the month before`);
+};
+$('#dropMonth').onclick = () => {
+  if (cur.months.length < 2) return;
+  const d = clone(cur), gone = d.months.pop(); for (const r of [...d.expenses, ...d.income]) r.v.pop();
+  $('#toastU').hidden = false; commit(d, 'Removed ' + mon(gone));
+};
+$('#undo').onclick = undo;
+$('#toastU').onclick = () => { $('#toast').classList.remove('on'); undo(); };
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.target.closest('input,select,textarea') && !dlg.open) { e.preventDefault(); undo(); } });
+
+/* ---------- Excel download ---------- */
+$('#dlBtn').onclick = async () => {
+  msg('Preparing the Excel file…');
+  try {
+    await loadLib();
+    const {months, expenses, income} = cur, n = months.length;
+    const aoa = [['Details', ...months.map(k => { const [y, m] = k.split('-'); return new Date(+y, m - 1, 1); })]];
+    for (const r of expenses) aoa.push([r.name, ...r.v]);
+    aoa.push(['Total - Expenses', ...M.exp.map(v => Math.round(v * 100) / 100)]);
+    for (const r of income) aoa.push([r.name, ...r.v]);
+    aoa.push(['Total Income', ...M.inc.map(v => Math.round(v * 100) / 100)]);
+    aoa.push(['Net Position', ...M.net.map(v => Math.round(v * 100) / 100)]);
+    const ws = XLSX.utils.aoa_to_sheet(aoa, {cellDates: true});
+    for (let c = 1; c <= n; c++) { const cell = ws[XLSX.utils.encode_cell({r: 0, c})]; if (cell) cell.z = 'mmm-yy'; }
+    for (let r = 1; r < aoa.length; r++) for (let c = 1; c <= n; c++) { const cell = ws[XLSX.utils.encode_cell({r, c})]; if (cell) cell.z = '#,##0.00'; }
+    ws['!cols'] = [{wch: 22}, ...months.map(() => ({wch: 11}))];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+    const out = XLSX.write(wb, {type: 'array', bookType: 'xlsx'});
+    const filename = 'Monthly_Expenses_Vs_Monthly_Income_' + new Date().toISOString().slice(0, 10) + '.xlsx';
+    const dl = window.claude && claude.use ? await claude.use('downloads') : null;
+    if (dl) { await dl.save({filename, data: new Uint8Array(out)}); msg('Excel file saved.'); }
+    else if (window.claude) { msg('Downloads are not available in this view. Open the page in a browser to save the file.', true); }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); msg('Excel file saved.'); }
+  } catch (e) {
+    msg(e && e.code === 'declined' ? 'Download cancelled.' : e && e.code === 'host_unavailable' ? 'This app cannot save files. Open the page in a browser or on a computer to download.' : (e && e.message) || 'The file could not be saved.', !(e && e.code === 'declined'));
+  }
+};
+
+/* ---------- sync across devices ---------- */
+let ref = null, writing = false, again = false;
+const setSync = t => { $('#sync').textContent = t; };
+async function push() {
+  if (!ref) return;
+  if (writing) { again = true; return; }
+  writing = true;
+  try { await ref.set({data: clone(cur), updated: cur.updated || 0}); setSync('Synced to your account: your phone and laptop see the same figures.'); }
+  catch (e) { setSync(e && e.code === 'quota_exceeded' ? 'Account storage is full; changes are saved on this device only.' : 'Could not sync just now; changes are saved on this device.'); }
+  writing = false;
+  if (again) { again = false; push(); }
+}
+async function initSync() {
+  try {
+    const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    ref = db.doc('data/users/' + id + '/finance');
+    setSync('Connecting to your account…');
+    const timer = setTimeout(() => setSync('Saved on this device. Your account cannot be reached yet, so other devices may be out of date.'), 10000);
+    ref.onSnapshot(s => {
+      if (!s.metadata.fromCache) clearTimeout(timer);
+      if (s.metadata.hasPendingWrites) return;
+      const body = s.exists ? s.data() : null, rt = body ? Number(body.updated) || 0 : 0, lt = cur.updated || 0;
+      if (body && rt > lt) { const d = sane(body.data); if (d) { d.updated = rt; render(d, true); saveLocal(); } }
+      else if (lt > rt && !s.metadata.fromCache) { push(); return; }
+      if (!s.metadata.fromCache) setSync('Synced to your account: your phone and laptop see the same figures.');
+    }, () => { clearTimeout(timer); ref = null; setSync('Changes are saved on this device only.'); });
+  } catch (e) {}
+}
+
 /* ---------- start ---------- */
-let start = ORIGINAL;
-try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.months && s.expenses) start = s; } catch (e) {}
+let cur = ORIGINAL, start = ORIGINAL;
+try { const s = sane(JSON.parse(localStorage.getItem(KEY) || 'null')); if (s) start = s; } catch (e) {}
 render(start);
+if (window.claude && typeof claude.use === 'function') initSync();
 }
 </script>
 </body>
