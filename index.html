@@ -74,12 +74,10 @@ select{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);bord
 .trio div{background:var(--panel);border-radius:12px;padding:12px 14px}
 .trio b{display:block;font-weight:400;font-size:24px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .trio span{font-size:13px;color:var(--muted)}
-.bars{display:flex;flex-direction:column;gap:8px}
 .bar em{font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar em small{color:var(--muted);font-size:13px;margin-left:6px}
-.bar .t{grid-column:1/-1;height:6px;background:var(--faint);border-radius:3px;overflow:hidden}
-.bar .t i{display:block;height:100%;background:var(--ink);border-radius:3px;transform-origin:left;transition:transform .22s var(--ease)}
-.bar.inc .t i{background:var(--sky)}
+.t{height:6px;background:var(--faint);border-radius:3px;overflow:hidden}
+.t i{display:block;height:100%;background:var(--ink);border-radius:3px;transform-origin:left;transition:transform .3s var(--ease)}
 .sub{font-size:13px;color:var(--muted);margin:22px 0 8px}
 .events{list-style:none;margin:0;padding:0;display:grid;gap:2px}
 .events button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;width:100%;padding:12px;border-radius:10px;cursor:pointer;transition:background .18s var(--ease)}
@@ -108,9 +106,6 @@ body.dragging .overlay{opacity:1}
 @keyframes sheet{from{transform:translateY(100%)}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 footer{padding:28px 0 48px;color:var(--muted);font-size:13px}
-.bar{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:15px;padding:6px 8px;margin:0 -8px;border-radius:8px;cursor:pointer;transition:background .18s var(--ease)}
-.bar:hover{background:var(--panel)}.bar:focus-visible{outline:2px solid var(--sky)}
-.bar.off{display:none}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
 .tools .note{margin:0 0 0 auto}
 td .btn{min-height:36px;padding:0 12px;font-size:14px}
@@ -145,9 +140,57 @@ dialog[open]{animation:pop .22s var(--ease)}dialog[open]::backdrop{animation:fad
 .toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast button{all:unset;cursor:pointer;font-weight:600;color:#0a5fa8;min-height:40px;padding:0 12px;border-radius:9px}
 .toast button:focus-visible{outline:2px solid var(--bg)}
-@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.rings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.rcard{background:var(--panel);border-radius:16px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+.ring{position:relative;width:96px;height:96px;margin:0}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+.ring circle{fill:none;stroke-width:11}
+.ring .rt{stroke:var(--faint)}
+.ring .rv{stroke:var(--ink);stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset .6s var(--ease)}
+.rcard.inc .rv{stroke:var(--sky)}
+.ring figcaption{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-variant-numeric:tabular-nums}
+.rcard h3{margin:0 0 2px;font-size:15px;font-weight:600}
+.rcard p{margin:0;font-size:14px;color:var(--muted);line-height:1.5}
+.rcard p b{color:var(--ink);font-weight:600}.rcard p b.neg{color:var(--pink)}
+.mrec{display:flex;gap:2px;height:56px}
+.mrec button{all:unset;flex:1;position:relative;background:var(--faint);border-radius:2px;cursor:pointer;overflow:hidden;min-width:0}
+.mrec button i{position:absolute;inset:0;background:var(--ink);transform-origin:bottom;transform:scaleY(0);transition:transform .3s var(--ease)}
+.mrec button.full i{background:var(--sky)}
+.mrec button.on{outline:2px solid var(--sky);outline-offset:1px}
+.mrec button:focus-visible{outline:2px solid var(--ink)}
+.mrec-l{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:4px}
+.h3{font-size:16px;font-weight:600;margin:22px 0 8px}
+.debt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px;margin-bottom:14px}
+.debt em{font-style:normal;color:var(--muted);font-size:13px;white-space:nowrap;align-self:center}
+.debt .t{grid-column:1/-1}
+.debt small{grid-column:1/-1;color:var(--muted);font-size:13px}
+.lh{font-size:13px;font-weight:600;color:var(--muted);margin:18px 0 4px}
+.lh:first-child{margin-top:0}
+.items{display:grid}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto 8em 8.5em;align-items:center;gap:4px 10px;padding:8px 0 10px;border-bottom:1px solid var(--faint)}
+.item .t{grid-column:1/-1;height:3px}
+.item.inc .t i{background:var(--sky)}
+.iname{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;border-radius:6px;font-size:15px;line-height:1.3}
+.iname:hover span{text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:3px}
+.iname:focus-visible{outline:2px solid var(--sky)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px var(--muted);transition:background .2s var(--ease),box-shadow .2s var(--ease)}
+.item[data-st=due] .dot{box-shadow:inset 0 0 0 2px var(--pink)}
+.item[data-st=part] .dot{background:linear-gradient(90deg,var(--sky) 50%,transparent 50%);box-shadow:inset 0 0 0 2px var(--sky)}
+.item[data-st=paid] .dot,.item[data-st=over] .dot{background:var(--sky);box-shadow:none}
+.due{font-size:13px;color:var(--muted);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.amt{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--faint);border-radius:10px;min-height:44px;padding:0 10px;width:100%;text-align:right;font-variant-numeric:tabular-nums;transition:border-color .18s var(--ease)}
+.amt::placeholder{color:var(--muted);opacity:.6}
+.amt:focus{border-color:var(--sky);outline:none}
+.paid{appearance:none;font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 10px;border-radius:10px;border:0;cursor:pointer;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--faint);white-space:nowrap;transition:background .18s var(--ease),color .18s var(--ease),transform .14s var(--ease)}
+.paid:hover{background:var(--panel2)}
+.paid:active{transform:scale(.96)}
+.paid[aria-pressed=true]{background:var(--sky);color:var(--bg);box-shadow:none}
+details.zero{margin-top:12px}
+details.zero summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:44px;display:flex;align-items:center}
+.track{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto 1fr;grid-template-areas:'a b' 'c b';gap:0 clamp(24px,4vw,56px);align-items:start}.ta{grid-area:a}.tb{grid-area:b}.tc{grid-area:c}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.track{grid-template-columns:minmax(0,1fr);grid-template-areas:'a' 'b' 'c';grid-template-rows:auto}.tb{margin-top:20px}}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){padding-left:0}.src{display:none}}
-@media(max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:18px 18px 0 0;max-height:92dvh}dialog[open]{animation:sheet .26s var(--ease)}.ed{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.tools .note{margin:0;flex-basis:100%}.kpi b{font-size:clamp(20px,6.2vw,28px)}.fig{min-height:280px}.fig.short{min-height:130px}.trio b{font-size:19px}.trio{gap:8px}.trio div{padding:10px}.drop{grid-template-columns:minmax(0,1fr)}h2{font-size:24px}}
+@media(max-width:600px){.mhead h2{flex-basis:100%;margin-bottom:6px}.mhead select{flex:1}.item{grid-template-columns:minmax(0,1fr) 6.6em 6.4em}.paid{width:100%}.iname{grid-row:1;grid-column:1}.amt{grid-row:1;grid-column:2}.paid{grid-row:1;grid-column:3;font-size:13px;padding:0 8px}.due{grid-row:2;grid-column:1/-1;text-align:left;padding-left:20px;margin-top:-6px}.rings{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.rcard{grid-template-columns:minmax(0,1fr);padding:14px;gap:10px}.ring{width:84px;height:84px}.ring figcaption{font-size:19px}dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:18px 18px 0 0;max-height:92dvh}dialog[open]{animation:sheet .26s var(--ease)}.ed{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.tools .note{margin:0;flex-basis:100%}.kpi b{font-size:clamp(20px,6.2vw,28px)}.fig{min-height:280px}.fig.short{min-height:130px}.trio b{font-size:19px}.trio{gap:8px}.trio div{padding:10px}.drop{grid-template-columns:minmax(0,1fr)}h2{font-size:24px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
 </style>
 </head>
@@ -167,10 +210,45 @@ dialog[open]{animation:pop .22s var(--ease)}dialog[open]::backdrop{animation:fad
     <div class="kpis" id="kpis"></div>
   </section>
 
+  <section class="band" id="track">
+    <div class="mhead">
+      <h2>Payments for <span id="mTitle">month</span></h2>
+      <button class="btn ghost icon" id="prev" type="button" aria-label="Previous month">‹</button>
+      <select id="mSel" aria-label="Choose month"></select>
+      <button class="btn ghost icon" id="next" type="button" aria-label="Next month">›</button>
+    </div>
+    <div class="track">
+      <div class="ta">
+        <div class="rings">
+          <div class="rcard" id="ringPay"><figure class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rt" cx="60" cy="60" r="52"/><circle class="rv" cx="60" cy="60" r="52" pathLength="100"/></svg><figcaption>0%</figcaption></figure><div><h3>Payments</h3><p id="payTxt"></p></div></div>
+          <div class="rcard inc" id="ringInc"><figure class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="rt" cx="60" cy="60" r="52"/><circle class="rv" cx="60" cy="60" r="52" pathLength="100"/></svg><figcaption>0%</figcaption></figure><div><h3>Income</h3><p id="incTxt"></p></div></div>
+        </div>
+        <div class="trio" id="trio"></div>
+      </div>
+      <div class="tc">
+        <h3 class="h3">Payment record, month by month</h3>
+        <div class="mrec" id="mrec"></div>
+        <div class="mrec-l" id="mrecL"></div>
+        <p class="note" id="overall" style="margin:8px 0 0"></p>
+        <h3 class="h3">Progress on loans and cards</h3>
+        <div id="debts"></div>
+      </div>
+      <div class="tb">
+        <div class="tools">
+          <button class="btn" type="button" id="allPaid">Mark all paid</button>
+          <button class="btn ghost" type="button" data-add>+ Add item</button>
+          <button class="btn ghost" type="button" id="clearMonth">Clear month</button>
+        </div>
+        <p class="note" style="margin:0 0 10px">Type what you actually paid or received, or tap Mark paid for the full amount. Tap a name to change its planned amount.</p>
+        <div id="list"></div>
+      </div>
+    </div>
+  </section>
+
   <section aria-label="Income and expenses by month">
     <div class="strip">
       <h3>Income against expenses, AED per month</h3>
-      <div class="legend"><span><i style="background:var(--ink)"></i>Expenses</span><span><i style="background:var(--sky)"></i>Income</span><span><i style="background:var(--pink);height:8px;opacity:.5"></i>Shortfall</span><span><i style="background:var(--sky);height:8px;opacity:.4"></i>Surplus</span></div>
+      <div class="legend"><span><i style="background:var(--ink)"></i>Expenses</span><span><i style="background:var(--sky)"></i>Income</span><span><i style="background:var(--pink);height:8px;opacity:.5"></i>Shortfall</span><span><i style="background:var(--sky);height:8px;opacity:.4"></i>Surplus</span><span><i style="width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink)"></i>Actually paid</span></div>
       <div class="readout" id="readout"></div>
       <div class="fig" id="mainFig"><svg id="mainSvg" role="img" aria-label="Monthly income and expenses"></svg></div>
     </div>
@@ -186,24 +264,13 @@ dialog[open]{animation:pop .22s var(--ease)}dialog[open]::backdrop{animation:fad
     <p class="note">Tap or drag across any chart to pick a month.</p>
   </section>
 
-  <section class="band cols" id="detail">
-    <div>
-      <div class="mhead">
-        <h2 id="mTitle">Month</h2>
-        <button class="btn ghost icon" id="prev" type="button" aria-label="Previous month">‹</button>
-        <select id="mSel" aria-label="Choose month"></select>
-        <button class="btn ghost icon" id="next" type="button" aria-label="Next month">›</button>
-      </div>
-      <div class="trio" id="trio"></div>
-      <div class="tools"><button class="btn ghost" type="button" data-add>+ Add item</button><span class="note">Tap an item to change its amount.</span></div>
-      <div class="bars" id="bars"></div>
-    </div>
+  <section class="band cols" id="changes" style="padding-top:0">
     <div>
       <h2>What changes, and when</h2>
-      <p class="note" style="margin:0 0 10px">Every month where a line item starts, stops or changes amount.</p>
+      <p class="note" style="margin:0 0 10px">Every month where a planned item starts, stops or changes amount.</p>
       <ul class="events" id="events"></ul>
-      <div class="callout" id="callout"></div>
     </div>
+    <div><div class="callout" id="callout" style="margin-top:0"></div></div>
   </section>
 
   <section class="band" style="padding-top:0">
@@ -229,12 +296,13 @@ dialog[open]{animation:pop .22s var(--ease)}dialog[open]::backdrop{animation:fad
           <li>One expense per row, then a row named <b>Total - Expenses</b>.</li>
           <li>Income rows after it (salary, other income), then <b>Total Income</b> and <b>Net Position</b> if you like.</li>
         </ol>
-        <p class="note" style="margin:10px 0 0">The file is read on this device, not uploaded anywhere. Totals are recalculated from the rows. Download Excel saves the figures as they stand now, including your edits, in this same layout.</p>
+        <p class="note" style="margin:10px 0 0">The file is read on this device, not uploaded anywhere. Totals are recalculated from the rows. Download Excel saves your plan and a second sheet, Actual Payments, with what you recorded. Upload that file again and both come back.</p>
       </div>
       <div style="display:grid;gap:10px">
         <button class="btn" id="upBtn2" type="button">Choose file</button>
         <button class="btn ghost" id="dlBtn" type="button">Download Excel</button>
         <button class="btn ghost" id="restore" type="button" hidden>Restore original data</button>
+        <p class="note" style="margin:0;max-width:22ch" id="restoreNote" hidden>Restoring clears your edits and recorded payments. Undo brings them back.</p>
       </div>
     </div>
     <p class="msg" id="msg" role="status"></p>
@@ -250,7 +318,7 @@ dialog[open]{animation:pop .22s var(--ease)}dialog[open]::backdrop{animation:fad
       <label><input type="radio" name="fType" value="exp">Expense</label>
       <label><input type="radio" name="fType" value="inc">Income</label>
     </div>
-    <label class="field">Amount per month, AED<input type="number" id="fAmt" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
+    <label class="field">Planned amount per month, AED<input type="number" id="fAmt" inputmode="decimal" min="0" step="0.01" placeholder="0"></label>
     <div class="field">Apply to
       <div class="chips" id="chips">
         <button class="btn ghost chip" type="button" data-scope="one" id="cOne">This month only</button>
@@ -290,19 +358,21 @@ const dec = v => v.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFra
 const kfmt = v => Math.abs(v) >= 1000 ? (v / 1000).toLocaleString('en-US', {maximumFractionDigits: 1}) + 'k' : String(Math.round(v));
 const nice = v => { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log10(v)); for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= v) return m * p; };
 
-let barKey = '', M, sel = 0, animate = true, geo = {L: 56, R: 12, bw: 1};
+let M, sel = 0, animate = true, geo = {L: 56, R: 12, bw: 1};
 
 function build(d) {
   const n = d.months.length;
   const sum = rows => Array.from({length: n}, (_, i) => rows.reduce((s, r) => s + (r.v[i] || 0), 0));
   const exp = sum(d.expenses), inc = sum(d.income), net = exp.map((e, i) => inc[i] - e);
+  const asum = rows => Array.from({length: n}, (_, i) => rows.reduce((s, r) => s + (r.a && r.a[i] != null ? r.a[i] : 0), 0));
+  const act = asum(d.expenses), actI = asum(d.income), rec = Array.from({length: n}, (_, i) => [...d.expenses, ...d.income].some(r => r.a && r.a[i] != null));
   const rows = [...d.expenses.map(r => ({...r, t: 'exp'})), ...d.income.map(r => ({...r, t: 'inc'}))];
   const events = [];
   for (let i = 1; i < n; i++) for (const r of rows) {
     const a = r.v[i - 1] || 0, b = r.v[i] || 0;
     if (Math.abs(a - b) > 0.005) events.push({i, r, a, b});
   }
-  return {...d, n, exp, inc, net, rows, events};
+  return {...d, n, exp, inc, net, act, actI, rec, rows, events};
 }
 
 /* ---------- headline + figures ---------- */
@@ -362,6 +432,7 @@ function drawMain() {
   const path = a => { let d = `M${x(0)},${y(a[0])}H${x(1)}`; for (let i = 1; i < n; i++) d += `V${y(a[i])}H${x(i + 1)}`; return d; };
   const cls = animate ? 'class="draw" pathLength="1"' : '';
   g += `<path d="${path(inc)}" fill="none" stroke="var(--sky)" stroke-width="2.5" ${cls}/><path d="${path(exp)}" fill="none" stroke="var(--ink)" stroke-width="2.5" ${cls}/>`;
+  for (let i = 0; i < n; i++) if (M.rec[i]) g += `<circle cx="${x(i) + bw / 2}" cy="${y(M.act[i])}" r="${Math.max(2, Math.min(4, bw / 2.5))}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>` + (M.actI[i] > 0 ? `<circle cx="${x(i) + bw / 2}" cy="${y(M.actI[i])}" r="${Math.max(2, Math.min(4, bw / 2.5))}" fill="var(--bg)" stroke="var(--sky)" stroke-width="2"/>` : '');
   const ye = exp[0] >= inc[0] ? y(exp[0]) - 8 : y(exp[0]) + 18, yi = inc[0] > exp[0] ? y(inc[0]) - 8 : y(inc[0]) + 18;
   g += `<text class="lbl" x="${x(0) + 4}" y="${ye}" style="fill:var(--ink)">Expenses ${num(exp[0])}</text><text class="lbl" x="${x(0) + 4}" y="${yi}" style="fill:var(--sky)">Income ${num(inc[0])}</text>`;
   g += axisX(W, H, B, x);
@@ -404,8 +475,7 @@ function timeline() {
 /* ---------- month detail ---------- */
 function detailSetup() {
   $('#mSel').innerHTML = M.months.map((m, i) => `<option value="${i}">${esc(mon(m))}</option>`).join('');
-  const key = M.rows.map(r => r.t + ':' + r.name).join('|');
-  if (key !== barKey) { barKey = key; $('#bars').innerHTML = M.rows.map((r, j) => `<button type="button" class="bar ${r.t}" data-j="${j}"><span>${esc(r.name.trim())}</span><em></em><div class="t"><i></i></div></button>`).join(''); }
+  listSetup();
   $('#events').innerHTML = (() => {
     const by = {}; M.events.forEach(e => (by[e.i] = by[e.i] || []).push(e));
     const list = Object.keys(by).map(Number);
@@ -421,29 +491,135 @@ function setSel(i) {
   $('#mTitle').textContent = mon(months[sel]);
   $('#mSel').value = sel;
   $('#prev').disabled = sel === 0; $('#next').disabled = sel === M.n - 1;
-  $('#trio').innerHTML = `<div><span>Income</span><b>${num(inc[sel])}</b></div><div><span>Expenses</span><b>${num(exp[sel])}</b></div><div><span>Net</span><b class="${net[sel] < 0 ? 'neg' : 'pos'}">${sgn(net[sel])}</b></div>`;
-  const maxE = Math.max(...rows.map(r => r.v[sel] || 0), 1);
-  const order = rows.map((r, j) => j).sort((a, b) => (rows[a].t === rows[b].t ? (rows[b].v[sel] || 0) - (rows[a].v[sel] || 0) : rows[a].t === 'exp' ? -1 : 1));
-  document.querySelectorAll('#bars .bar').forEach(el => {
-    const j = +el.dataset.j, r = rows[j], v = r.v[sel] || 0, tot = r.t === 'exp' ? exp[sel] : inc[sel];
-    el.classList.toggle('off', Math.abs(v) < 0.005);
-    el.style.order = order.indexOf(j);
-    el.querySelector('em').innerHTML = `${num(v)}<small>${tot ? Math.round(v / tot * 100) : 0}%</small>`;
-    el.querySelector('i').style.transform = `scaleX(${Math.max(0, v) / maxE})`;
-  });
+  trackUpdate();
   document.querySelectorAll('#events button').forEach(b => b.setAttribute('aria-current', +b.dataset.i === sel));
   table();
 }
 function table() {
-  const {months, rows, n, exp, inc} = M;
-  const total = r => r.v.reduce((a, b) => a + (b || 0), 0);
+  const {months, rows, n, exp, inc, act, actI} = M, m = esc(mon(months[sel], true));
+  const total = r => r.v.reduce((a, b) => a + (b || 0), 0), paidT = r => r.v.reduce((s, v, i) => s + (A(r, i) || 0), 0);
   const lastOn = r => { for (let i = n - 1; i >= 0; i--) if (Math.abs(r.v[i]) > 0.005) return i; return -1; };
-  const body = rows.map((r, j) => { const lo = lastOn(r), act = r.v.filter(v => Math.abs(v) > 0.005).length;
-    return `<tr class="${act ? '' : 'zero'}"><td>${esc(r.name.trim())}</td><td>${r.t === 'exp' ? 'Expense' : 'Income'}</td><td>${dec(r.v[sel] || 0)}</td><td>${act}</td><td>${lo < 0 ? '—' : lo === n - 1 ? 'Ongoing' : esc(mon(months[lo]))}</td><td>${num(total(r))}</td><td><button class="btn ghost" type="button" data-j="${j}" aria-label="Edit ${esc(r.name.trim())}">Edit</button></td></tr>`; }).join('');
-  const sumA = a => a.reduce((x, y) => x + y, 0);
-  $('#tbl').innerHTML = `<thead><tr><th>Item</th><th>Type</th><th>${esc(mon(months[sel]))}</th><th>Months paid</th><th>Last month</th><th>Total, ${n} months</th><th><span hidden>Edit</span></th></tr></thead><tbody>${body}</tbody>
-  <tfoot><tr><td>Total expenses</td><td></td><td>${dec(exp[sel])}</td><td></td><td></td><td>${num(sumA(exp))}</td><td></td></tr><tr><td>Total income</td><td></td><td>${dec(inc[sel])}</td><td></td><td></td><td>${num(sumA(inc))}</td><td></td></tr><tr><td>Net position</td><td></td><td class="${inc[sel] - exp[sel] < 0 ? 'neg' : 'pos'}">${dec(inc[sel] - exp[sel])}</td><td></td><td></td><td class="${sumA(inc) - sumA(exp) < 0 ? 'neg' : 'pos'}">${num(sumA(inc) - sumA(exp))}</td><td></td></tr></tfoot>`;
+  const body = rows.map((r, j) => { const lo = lastOn(r), act1 = r.v.filter(v => Math.abs(v) > 0.005).length, a = A(r, sel);
+    return `<tr class="${act1 ? '' : 'zero'}"><td>${esc(r.name.trim())}</td><td>${r.t === 'exp' ? 'Expense' : 'Income'}</td><td>${dec(r.v[sel] || 0)}</td><td>${a == null ? '—' : dec(a)}</td><td>${act1}</td><td>${lo < 0 ? '—' : lo === n - 1 ? 'Ongoing' : esc(mon(months[lo]))}</td><td>${num(total(r))}</td><td>${num(paidT(r))}</td><td><button class="btn ghost" type="button" data-j="${j}" aria-label="Edit ${esc(r.name.trim())}">Edit</button></td></tr>`; }).join('');
+  const sumA = a => a.reduce((x, y) => x + y, 0), cls = v => v < 0 ? 'neg' : 'pos';
+  $('#tbl').innerHTML = `<thead><tr><th>Item</th><th>Type</th><th>Planned ${m}</th><th>Actual ${m}</th><th>Months due</th><th>Last month</th><th>Planned, ${n} months</th><th>Paid to date</th><th><span hidden>Edit</span></th></tr></thead><tbody>${body}</tbody>
+  <tfoot><tr><td>Total expenses</td><td></td><td>${dec(exp[sel])}</td><td>${dec(act[sel])}</td><td></td><td></td><td>${num(sumA(exp))}</td><td>${num(sumA(act))}</td><td></td></tr><tr><td>Total income</td><td></td><td>${dec(inc[sel])}</td><td>${dec(actI[sel])}</td><td></td><td></td><td>${num(sumA(inc))}</td><td>${num(sumA(actI))}</td><td></td></tr><tr><td>Net position</td><td></td><td class="${cls(inc[sel] - exp[sel])}">${dec(inc[sel] - exp[sel])}</td><td class="${cls(actI[sel] - act[sel])}">${dec(actI[sel] - act[sel])}</td><td></td><td></td><td class="${cls(sumA(inc) - sumA(exp))}">${num(sumA(inc) - sumA(exp))}</td><td class="${cls(sumA(actI) - sumA(act))}">${num(sumA(actI) - sumA(act))}</td><td></td></tr></tfoot>`;
 }
+
+/* ---------- payment tracker ---------- */
+const A = (r, i) => r.a && r.a[i] != null ? r.a[i] : null;
+const fmtIn = v => String(Math.round(v * 100) / 100);
+const status = (v, a) => v < 0.005 ? (a > 0 ? 'over' : 'none') : a == null || a <= 0 ? 'due' : a + 0.005 >= v ? (a > v + 0.005 ? 'over' : 'paid') : 'part';
+let listKey = '', rowEls = [];
+function listSetup() {
+  const key = M.rows.map(r => r.t + ':' + r.name).join('|');
+  if (key === listKey) return;
+  listKey = key;
+  $('#list').innerHTML = `<h3 class="lh">Payments</h3><div class="items" id="liExp"></div><h3 class="lh">Income</h3><div class="items" id="liInc"></div><details class="zero" id="liZero"><summary id="zSum"></summary><div class="items" id="liZ"></div></details>`;
+  rowEls = M.rows.map((r, j) => {
+    const el = document.createElement('div');
+    el.className = 'item ' + r.t; el.dataset.j = j;
+    el.innerHTML = `<button type="button" class="iname" data-edit="${j}"><i class="dot" aria-hidden="true"></i><span>${esc(r.name.trim())}</span></button><span class="due"></span><input class="amt" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" data-pay="${j}"><button type="button" class="paid" data-mark="${j}"></button><div class="t"><i></i></div>`;
+    return el;
+  });
+}
+function listUpdate() {
+  const m = mon(M.months[sel]), groups = {liExp: [], liInc: [], liZ: []};
+  M.rows.forEach((r, j) => {
+    const el = rowEls[j], v = r.v[sel] || 0, a = A(r, sel), st = status(v, a), exp = r.t === 'exp';
+    groups[v < 0.005 && !(a > 0) ? 'liZ' : exp ? 'liExp' : 'liInc'].push(el);
+    el.dataset.st = st;
+    el.querySelector('.due').textContent = (exp ? 'Due ' : 'Expected ') + num(v) + (st === 'part' ? ` · ${num(v - a)} left` : st === 'over' && v > 0 ? ` · ${num(a - v)} more` : '');
+    const inp = el.querySelector('.amt');
+    if (document.activeElement !== inp) inp.value = a == null ? '' : fmtIn(a);
+    inp.setAttribute('aria-label', `${exp ? 'Amount paid' : 'Amount received'} for ${r.name.trim()} in ${m}`);
+    const done = st === 'paid' || st === 'over', b = el.querySelector('.paid');
+    b.textContent = done ? (exp ? 'Paid' : 'Received') : (exp ? 'Mark paid' : 'Mark received');
+    b.setAttribute('aria-pressed', done);
+    b.setAttribute('aria-label', `${r.name.trim()}: ${done ? 'clear payment' : 'mark as fully ' + (exp ? 'paid' : 'received')} for ${m}`);
+    el.querySelector('.t i').style.transform = `scaleX(${v > 0 ? Math.min(1, (a || 0) / v) : a > 0 ? 1 : 0})`;
+  });
+  for (const id in groups) {
+    const box = $('#' + id), want = groups[id];
+    if (want.length !== box.children.length || want.some((el, k) => box.children[k] !== el)) want.forEach(el => box.append(el));
+  }
+  $('#liZero').hidden = !groups.liZ.length;
+  $('#zSum').textContent = `${groups.liZ.length} item${groups.liZ.length === 1 ? '' : 's'} with nothing due in ${m}`;
+}
+function ring(id, done, total) {
+  const p = total > 0 ? Math.min(1, done / total) : 0;
+  $(id + ' .rv').style.strokeDashoffset = 100 - p * 100;
+  $(id + ' figcaption').textContent = Math.round(p * 100) + '%';
+}
+function trackUpdate() {
+  const {months, exp, inc, act, actI, rows, n} = M, m = mon(months[sel]);
+  ring('#ringPay', act[sel], exp[sel]); ring('#ringInc', actI[sel], inc[sel]);
+  const left = rows.filter(r => r.t === 'exp').reduce((s, r) => s + Math.max(0, (r.v[sel] || 0) - (A(r, sel) || 0)), 0);
+  const leftI = rows.filter(r => r.t === 'inc').reduce((s, r) => s + Math.max(0, (r.v[sel] || 0) - (A(r, sel) || 0)), 0);
+  $('#payTxt').innerHTML = `<b>${esc(aed(act[sel]))}</b> of ${esc(num(exp[sel]))} paid<br>${left > 0.5 ? `Still to pay <b class="neg">${esc(num(left))}</b>` : 'All payments made'}`;
+  $('#incTxt').innerHTML = `<b>${esc(aed(actI[sel]))}</b> of ${esc(num(inc[sel]))} received<br>${leftI > 0.5 ? `Still to come <b>${esc(num(leftI))}</b>` : 'All income received'}`;
+  const due = rows.filter(r => r.t === 'exp' && (r.v[sel] || 0) > 0.005), paidN = due.filter(r => { const s = status(r.v[sel], A(r, sel)); return s === 'paid' || s === 'over'; }).length;
+  const cash = actI[sel] - act[sel];
+  $('#trio').innerHTML = `<div><span>Payments made</span><b>${paidN} of ${due.length}</b></div><div><span>Cash after payments</span><b class="${cash < 0 ? 'neg' : 'pos'}">${sgn(cash)}</b></div><div><span>Planned net</span><b class="${M.net[sel] < 0 ? 'neg' : 'pos'}">${sgn(M.net[sel])}</b></div>`;
+  // month-by-month record
+  const strip = $('#mrec');
+  if (strip.children.length !== n) strip.innerHTML = months.map((k, i) => `<button type="button" data-i="${i}"><i></i></button>`).join('');
+  [...strip.children].forEach((b, i) => {
+    const p = exp[i] > 0 ? Math.min(1, act[i] / exp[i]) : 0;
+    b.firstChild.style.transform = `scaleY(${p})`;
+    b.classList.toggle('full', p > 0.9995); b.classList.toggle('on', i === sel);
+    b.setAttribute('aria-label', `${mon(months[i])}: ${Math.round(p * 100)}% paid`);
+  });
+  $('#mrecL').innerHTML = `<span>${esc(mon(months[0], true))}</span><span>${esc(mon(months[n - 1], true))}</span>`;
+  const totP = exp.reduce((a, b) => a + b, 0), totA = act.reduce((a, b) => a + b, 0), recN = M.rec.filter(Boolean).length;
+  $('#overall').innerHTML = `Across the plan: <b>${esc(aed(totA))}</b> paid of ${esc(aed(totP))} (${totP ? (totA / totP * 100).toFixed(1) : 0}%), payments recorded in ${recN} of ${n} months.`;
+  // commitments
+  const debts = rows.filter(r => r.t === 'exp').filter(r => { const nz = r.v.map((v, i) => v > 0.005 ? i : -1).filter(i => i >= 0); return nz.length && (nz[nz.length - 1] < n - 1 || /loan|card|tabby|emi|finance/i.test(r.name)); });
+  $('#debts').innerHTML = debts.length ? debts.map(r => {
+    const planned = r.v.reduce((a, b) => a + (b || 0), 0), paid = r.v.reduce((s, v, i) => s + (A(r, i) || 0), 0);
+    const cnt = r.v.filter(v => v > 0.005).length, made = r.v.filter((v, i) => v > 0.005 && (A(r, i) || 0) + 0.005 >= v).length;
+    return `<div class="debt"><span>${esc(r.name.trim())}</span><em>${made} of ${cnt} payments</em><div class="t"><i style="transform:scaleX(${planned ? Math.min(1, paid / planned) : 0})"></i></div><small>${esc(num(paid))} of ${esc(num(planned))} paid · ${esc(num(Math.max(0, planned - paid)))} left in this plan</small></div>`;
+  }).join('') : '<p class="note">No loans or cards with an end date in this plan.</p>';
+  listUpdate();
+}
+const info = t => { $('#toastU').hidden = true; toast(t); };
+function rowOf(d, j) { const ne = d.expenses.length; return j < ne ? d.expenses[j] : d.income[j - ne]; }
+function setPaid(j, val, label) {
+  const d = clone(cur), r = rowOf(d, j);
+  if (!r.a) r.a = Array(d.months.length).fill(null);
+  if ((r.a[sel] == null ? null : r.a[sel]) === val) return;
+  r.a[sel] = val; $('#toastU').hidden = false;
+  commit(d, label);
+}
+$('#list').addEventListener('click', e => {
+  const ed = e.target.closest('[data-edit]'); if (ed) return openEd(+ed.dataset.edit);
+  const mk = e.target.closest('[data-mark]'); if (!mk) return;
+  const j = +mk.dataset.mark, r = M.rows[j], v = r.v[sel] || 0, done = mk.getAttribute('aria-pressed') === 'true', m = mon(M.months[sel]);
+  setPaid(j, done ? null : Math.round(v * 100) / 100, done ? `${r.name.trim()}: cleared for ${m}` : `${r.name.trim()}: ${aed(v)} ${r.t === 'exp' ? 'paid' : 'received'} in ${m}`);
+});
+$('#list').addEventListener('change', e => {
+  const inp = e.target.closest('[data-pay]'); if (!inp) return;
+  const j = +inp.dataset.pay, r = M.rows[j], raw = inp.value.replace(/[,\s]|AED/gi, ''), m = mon(M.months[sel]);
+  if (raw === '') return setPaid(j, null, `${r.name.trim()}: cleared for ${m}`);
+  const v = Number(raw);
+  if (!isFinite(v) || v < 0) { inp.value = A(r, sel) == null ? '' : fmtIn(A(r, sel)); info('Enter an amount of zero or more'); return; }
+  setPaid(j, Math.round(v * 100) / 100, `${r.name.trim()}: ${aed(v)} ${r.t === 'exp' ? 'paid' : 'received'} in ${m}`);
+});
+$('#list').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-pay]')) e.target.blur(); });
+$('#mrec').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) setSel(+b.dataset.i); });
+$('#allPaid').onclick = () => {
+  const d = clone(cur); let k = 0;
+  for (const r of [...d.expenses, ...d.income]) { if (!r.a) r.a = Array(d.months.length).fill(null); if ((r.v[sel] || 0) > 0.005 && r.a[sel] == null) { r.a[sel] = r.v[sel]; k++; } }
+  if (!k) return info('Everything this month already has an amount');
+  $('#toastU').hidden = false; commit(d, `Marked ${k} item${k > 1 ? 's' : ''} as paid or received in ${mon(M.months[sel])}`);
+};
+$('#clearMonth').onclick = () => {
+  const d = clone(cur); let k = 0;
+  for (const r of [...d.expenses, ...d.income]) if (r.a && r.a[sel] != null) { r.a[sel] = null; k++; }
+  if (!k) return info('Nothing recorded for this month yet');
+  $('#toastU').hidden = false; commit(d, `Cleared ${k} entr${k > 1 ? 'ies' : 'y'} for ${mon(M.months[sel])}`);
+};
+
 
 /* ---------- render all ---------- */
 function render(d, keepSel) {
@@ -454,8 +630,8 @@ function render(d, keepSel) {
   const isOrig = !d.origin && !d.edited;
   $('#src').textContent = (d.origin === 'upload' ? 'Uploaded: ' : '') + d.source + (d.edited ? ' · edited ' + d.edited : d.saved ? ' · ' + d.saved : '');
   $('#dropMonth').disabled = M.n < 2;
-  $('#restore').hidden = isOrig;
-  $('#tblNote').textContent = `Amounts in AED. The month column follows the month you pick above.${d.check ? ' ' + d.check : ''}`;
+  $('#restore').hidden = isOrig; $('#restoreNote').hidden = isOrig;
+  $('#tblNote').textContent = `Amounts in AED. Planned and actual columns follow the month you pick above.${d.check ? ' ' + d.check : ''}`;
   $('#foot').textContent = `Source: ${d.source}${d.edited ? ', with changes made on this page' : ''}, ${mon(M.months[0])} to ${mon(M.months[M.n - 1])}. Totals are summed from the line items.`;
   animate = false;
 }
@@ -515,7 +691,7 @@ function fromRows(rows, name) {
     }
     if (sec === 'done') continue;
     const isInc = sec === 'inc' || (sec === 'auto' && /salary|income|wage|bonus|revenue|dividend|allowance|earning/.test(l));
-    (isInc ? income : expenses).push({name: label, v: vals.map(v => Math.round((v || 0) * 100) / 100)});
+    (isInc ? income : expenses).push({name: label, v: vals.map(v => Math.round((v || 0) * 100) / 100), raw: vals});
   }
   if (!expenses.length) throw new Error('Found the month headings but no expense rows beneath them.');
   if (!income.length) throw new Error('Found expenses but no income rows. Put income rows after the “Total - Expenses” row, or name them with “Salary” or “Income”.');
@@ -532,19 +708,30 @@ async function handle(f) {
   try {
     await loadLib();
     const wb = XLSX.read(await f.arrayBuffer(), {cellDates: true});
-    let d, err;
-    for (const sn of wb.SheetNames) { try { d = fromRows(XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, raw: true, defval: null}), f.name); break; } catch (e) { err = err || e; } }
+    let d, err, used; const isAct = s => /actual|paid|payment/i.test(s), rowsOf = sn => XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, raw: true, defval: null});
+    for (const sn of wb.SheetNames.filter(s => !isAct(s)).concat(wb.SheetNames.filter(isAct))) { try { d = fromRows(rowsOf(sn), f.name); used = sn; break; } catch (e) { err = err || e; } }
     if (!d) throw err || new Error('The file has no sheets.');
+    const n = d.months.length, all = [...d.expenses.map(r => [r, 'exp']), ...d.income.map(r => [r, 'inc'])];
+    all.forEach(([r]) => { r.a = Array(n).fill(null); delete r.raw; });
+    const find = (name, t) => all.find(([r, tt]) => tt === t && r.name.trim().toLowerCase() === name.trim().toLowerCase());
+    let got = 0; const actSn = wb.SheetNames.find(s => isAct(s) && s !== used);
+    if (actSn) {
+      try { const ad = fromRows(rowsOf(actSn), f.name), pos = ad.months.map(m => d.months.indexOf(m));
+        for (const [list, t] of [[ad.expenses, 'exp'], [ad.income, 'inc']]) for (const r of list) { const hit = find(r.name, t); if (hit) r.raw.forEach((v, k) => { if (v != null && pos[k] >= 0) { hit[0].a[pos[k]] = Math.round(v * 100) / 100; got++; } }); }
+      } catch (e) {}
+    } else if (cur) {
+      for (const r of [...cur.expenses.map(x => [x, 'exp']), ...cur.income.map(x => [x, 'inc'])]) { const hit = find(r[0].name, r[1]); if (hit && r[0].a) r[0].a.forEach((v, k) => { const i = d.months.indexOf(cur.months[k]); if (v != null && i >= 0) { hit[0].a[i] = v; got++; } }); }
+    }
     d.saved = 'loaded ' + today(); d.origin = 'upload';
     animate = true; $('#toastU').hidden = false; commit(d, 'Loaded ' + f.name, true);
-    msg(`Loaded ${d.expenses.length} expense and ${d.income.length} income lines across ${d.months.length} months from ${f.name}.`);
+    msg(`Loaded ${d.expenses.length} expense and ${d.income.length} income lines across ${d.months.length} months from ${f.name}${got ? `, with ${got} recorded payment${got > 1 ? 's' : ''} ${actSn ? 'from the ' + actSn + ' sheet' : 'kept from before'}` : ''}.`);
     window.scrollTo({top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
   } catch (e) { msg(e.message || 'That file could not be read.', true); }
 }
 const fileIn = $('#file');
 $('#upBtn').onclick = $('#upBtn2').onclick = () => fileIn.click();
 fileIn.onchange = () => { handle(fileIn.files[0]); fileIn.value = ''; };
-$('#restore').onclick = () => { animate = true; $('#toastU').hidden = false; commit(clone(ORIGINAL), 'Back to the original data', true); msg('Back to the original data.'); };
+$('#restore').onclick = () => { animate = true; $('#toastU').hidden = false; commit(sane(clone(ORIGINAL)), 'Back to the original data', true); msg('Back to the original data.'); };
 let dragN = 0;
 addEventListener('dragenter', e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); dragN++; document.body.classList.add('dragging'); } });
 addEventListener('dragover', e => e.preventDefault());
@@ -558,7 +745,7 @@ const listOf = t => t === 'exp' ? 'expenses' : 'income';
 const undoStack = [];
 function sane(d) {
   if (!d || !Array.isArray(d.months) || !d.months.length || !d.months.every(m => /^\d{4}-\d{2}$/.test(m))) return null;
-  const n = d.months.length, rows = a => Array.isArray(a) ? a.filter(r => r && typeof r.name === 'string').map(r => ({name: r.name.slice(0, 80), v: Array.from({length: n}, (_, i) => { const x = Number(r.v && r.v[i]); return isFinite(x) ? x : 0; })})) : [];
+  const n = d.months.length, rows = a => Array.isArray(a) ? a.filter(r => r && typeof r.name === 'string').map(r => ({name: r.name.slice(0, 80), v: Array.from({length: n}, (_, i) => { const x = Number(r.v && r.v[i]); return isFinite(x) ? x : 0; }), a: Array.from({length: n}, (_, i) => { const y = r.a ? r.a[i] : null; if (y == null || y === '') return null; const x = Number(y); return isFinite(x) && x >= 0 ? x : null; })})) : [];
   return {source: String(d.source || 'Spreadsheet').slice(0, 120), months: d.months.slice(), expenses: rows(d.expenses), income: rows(d.income),
     origin: d.origin === 'upload' ? 'upload' : undefined, saved: d.saved ? String(d.saved).slice(0, 40) : undefined, edited: d.edited ? String(d.edited).slice(0, 40) : undefined,
     check: d.check ? String(d.check).slice(0, 200) : '', updated: Number(d.updated) || 0};
@@ -609,7 +796,7 @@ function draft() {
   if (ed) {
     row = d[listOf(ed.t)][ed.k];
     if (t !== ed.t) { d[listOf(ed.t)].splice(ed.k, 1); d[listOf(t)].push(row); }
-  } else { row = {name, v: Array(M.n).fill(0)}; d[listOf(t)].push(row); }
+  } else { row = {name, v: Array(M.n).fill(0), a: Array(M.n).fill(null)}; d[listOf(t)].push(row); }
   row.name = name;
   const amount = Math.round(amt * 100) / 100;
   for (let i = a; i <= b; i++) row.v[i] = amount;
@@ -657,18 +844,17 @@ $('#chips').addEventListener('click', e => { const c = e.target.closest('[data-s
 for (const id of ['#fFrom', '#fTo']) $(id).addEventListener('change', scopeSync);
 for (const id of ['#fName', '#fAmt']) $(id).addEventListener('input', () => { $('#fErr').textContent = ''; preview(); });
 document.querySelectorAll('input[name=fType]').forEach(i => i.addEventListener('change', preview));
-$('#bars').addEventListener('click', e => { const b = e.target.closest('[data-j]'); if (b) openEd(+b.dataset.j); });
 $('#tbl').addEventListener('click', e => { const b = e.target.closest('button[data-j]'); if (b) openEd(+b.dataset.j); });
 document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => openEd(-1));
 $('#addMonth').onclick = () => {
   const d = clone(cur), [y, m] = d.months[d.months.length - 1].split('-').map(Number);
   const nk = m === 12 ? (y + 1) + '-01' : y + '-' + String(m + 1).padStart(2, '0');
-  d.months.push(nk); for (const r of [...d.expenses, ...d.income]) r.v.push(r.v[r.v.length - 1] || 0);
+  d.months.push(nk); for (const r of [...d.expenses, ...d.income]) r.v.push(r.v[r.v.length - 1] || 0); (r.a = r.a || Array(r.v.length - 1).fill(null)).push(null);
   $('#toastU').hidden = false; commit(d, `Added ${mon(nk)}, copied from the month before`);
 };
 $('#dropMonth').onclick = () => {
   if (cur.months.length < 2) return;
-  const d = clone(cur), gone = d.months.pop(); for (const r of [...d.expenses, ...d.income]) r.v.pop();
+  const d = clone(cur), gone = d.months.pop(); for (const r of [...d.expenses, ...d.income]) { r.v.pop(); if (r.a) r.a.pop(); }
   $('#toastU').hidden = false; commit(d, 'Removed ' + mon(gone));
 };
 $('#undo').onclick = undo;
@@ -691,7 +877,17 @@ $('#dlBtn').onclick = async () => {
     for (let c = 1; c <= n; c++) { const cell = ws[XLSX.utils.encode_cell({r: 0, c})]; if (cell) cell.z = 'mmm-yy'; }
     for (let r = 1; r < aoa.length; r++) for (let c = 1; c <= n; c++) { const cell = ws[XLSX.utils.encode_cell({r, c})]; if (cell) cell.z = '#,##0.00'; }
     ws['!cols'] = [{wch: 22}, ...months.map(() => ({wch: 11}))];
-    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Plan');
+    const r2 = v => Math.round(v * 100) / 100, aa = [aoa[0].slice()];
+    for (const r of expenses) aa.push([r.name, ...r.v.map((v, i) => A(r, i))]);
+    aa.push(['Total - Expenses', ...M.act.map((v, i) => M.rec[i] ? r2(v) : null)]);
+    for (const r of income) aa.push([r.name, ...r.v.map((v, i) => A(r, i))]);
+    aa.push(['Total Income', ...M.actI.map((v, i) => M.rec[i] ? r2(v) : null)]);
+    aa.push(['Net Position', ...M.actI.map((v, i) => M.rec[i] ? r2(v - M.act[i]) : null)]);
+    const ws2 = XLSX.utils.aoa_to_sheet(aa, {cellDates: true});
+    for (let c = 1; c <= n; c++) { const cell = ws2[XLSX.utils.encode_cell({r: 0, c})]; if (cell) cell.z = 'mmm-yy'; }
+    for (let r = 1; r < aa.length; r++) for (let c = 1; c <= n; c++) { const cell = ws2[XLSX.utils.encode_cell({r, c})]; if (cell) cell.z = '#,##0.00'; }
+    ws2['!cols'] = ws['!cols']; XLSX.utils.book_append_sheet(wb, ws2, 'Actual Payments');
     const out = XLSX.write(wb, {type: 'array', bookType: 'xlsx'});
     const filename = 'Monthly_Expenses_Vs_Monthly_Income_' + new Date().toISOString().slice(0, 10) + '.xlsx';
     const dl = window.claude && claude.use ? await claude.use('downloads') : null;
@@ -735,7 +931,7 @@ async function initSync() {
 }
 
 /* ---------- start ---------- */
-let cur = ORIGINAL, start = ORIGINAL;
+let cur = null, start = sane(clone(ORIGINAL));
 try { const s = sane(JSON.parse(localStorage.getItem(KEY) || 'null')); if (s) start = s; } catch (e) {}
 render(start);
 if (window.claude && typeof claude.use === 'function') initSync();
