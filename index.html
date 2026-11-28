@@ -37,9 +37,9 @@ h2{font-weight:400;font-size:28px;line-height:1.15;margin:0 0 6px;text-wrap:bala
 .lede{font-size:17px;color:var(--muted);max-width:62ch;margin:0}
 .note{font-size:13px;color:var(--muted)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--faint);border-block:1px solid var(--faint);margin-top:28px}
-.kpi{background:var(--bg);padding:16px 16px 16px 0}
+.kpi{background:var(--bg);padding:16px 16px 16px 0;container-type:inline-size}
 .kpi+.kpi{padding-left:16px}
-.kpi b{display:block;font-weight:300;font-size:clamp(28px,3.4vw,36px);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi b{display:block;font-weight:300;font-size:clamp(17px,14.5cqi,36px);line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .kpi span{display:block;font-size:13px;color:var(--muted)}
 .neg{color:var(--pink)}.pos{color:var(--sky)}
 .strip{border-bottom:1px solid var(--faint);padding:18px 0}
@@ -71,9 +71,9 @@ svg .lbl{font-weight:600}
 .mhead h2{margin:0 auto 0 0}
 select{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--faint);border-radius:10px;min-height:44px;padding:0 12px}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
-.trio div{background:var(--panel);border-radius:12px;padding:12px 14px}
-.trio b{display:block;font-weight:400;font-size:24px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.trio span{font-size:13px;color:var(--muted)}
+.trio div{background:var(--panel);border-radius:12px;padding:12px 14px;container-type:inline-size}
+.trio b{display:block;font-weight:400;font-size:clamp(15px,24cqi,24px);white-space:nowrap;font-variant-numeric:tabular-nums}
+.trio span{display:block;font-size:13px;color:var(--muted);line-height:1.3;min-height:2.6em}
 .bar em{font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bar em small{color:var(--muted);font-size:13px;margin-left:6px}
 .t{height:6px;background:var(--faint);border-radius:3px;overflow:hidden}
@@ -135,14 +135,16 @@ dialog[open]{animation:pop .22s var(--ease)}dialog[open]::backdrop{animation:fad
 .danger{color:var(--pink)!important}
 .err-t{color:var(--pink);font-size:14px;margin:0}
 .err-t:empty{display:none}
+.swipe{display:none;margin:-4px 0 8px}
+.scroll{scrollbar-width:thin}
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;min-height:52px;font-size:15px;box-shadow:0 12px 32px rgba(0,0,0,.4);opacity:0;transform:translate(-50%,16px);pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease)}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .toast button{all:unset;cursor:pointer;font-weight:600;color:#0a5fa8;min-height:40px;padding:0 12px;border-radius:9px}
 .toast button:focus-visible{outline:2px solid var(--bg)}
 .rings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
-.rcard{background:var(--panel);border-radius:16px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
-.ring{position:relative;width:96px;height:96px;margin:0}
+.rcard{background:var(--panel);border-radius:16px;padding:16px;display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center}.rcard>div{flex:1 1 130px;min-width:0}
+.ring{position:relative;flex:none;width:96px;height:96px;margin:0}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
 .ring circle{fill:none;stroke-width:11}
 .ring .rt{stroke:var(--faint)}
@@ -167,17 +169,20 @@ dialog[open]{animation:pop .22s var(--ease)}dialog[open]::backdrop{animation:fad
 .lh{font-size:13px;font-weight:600;color:var(--muted);margin:18px 0 4px}
 .lh:first-child{margin-top:0}
 .items{display:grid}
-.item{display:grid;grid-template-columns:minmax(0,1fr) auto 8em 8.5em;align-items:center;gap:4px 10px;padding:8px 0 10px;border-bottom:1px solid var(--faint)}
-.item .t{grid-column:1/-1;height:3px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 8.5em;align-items:center;gap:0 10px;padding:10px 0 0}
+.iname{grid-row:1;grid-column:1}.due{grid-row:2;grid-column:1}.amt{grid-row:1/3;grid-column:2}.paid{grid-row:1/3;grid-column:3}
+.item .t{grid-column:1/-1;grid-row:3;height:3px;margin-top:10px}
 .item.inc .t i{background:var(--sky)}
-.iname{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:44px;border-radius:6px;font-size:15px;line-height:1.3}
+.iname span{overflow-wrap:anywhere}
+.tb{container-type:inline-size}
+.iname{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:28px;border-radius:6px;font-size:15px;line-height:1.3}
 .iname:hover span{text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:3px}
 .iname:focus-visible{outline:2px solid var(--sky)}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px var(--muted);transition:background .2s var(--ease),box-shadow .2s var(--ease)}
 .item[data-st=due] .dot{box-shadow:inset 0 0 0 2px var(--pink)}
 .item[data-st=part] .dot{background:linear-gradient(90deg,var(--sky) 50%,transparent 50%);box-shadow:inset 0 0 0 2px var(--sky)}
 .item[data-st=paid] .dot,.item[data-st=over] .dot{background:var(--sky);box-shadow:none}
-.due{font-size:13px;color:var(--muted);white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.due{font-size:13px;color:var(--muted);padding-left:20px;text-align:left;line-height:1.35;font-variant-numeric:tabular-nums}
 .amt{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--faint);border-radius:10px;min-height:44px;padding:0 10px;width:100%;text-align:right;font-variant-numeric:tabular-nums;transition:border-color .18s var(--ease)}
 .amt::placeholder{color:var(--muted);opacity:.6}
 .amt:focus{border-color:var(--sky);outline:none}
@@ -188,9 +193,11 @@ dialog[open]{animation:pop .22s var(--ease)}dialog[open]::backdrop{animation:fad
 details.zero{margin-top:12px}
 details.zero summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:44px;display:flex;align-items:center}
 .track{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto 1fr;grid-template-areas:'a b' 'c b';gap:0 clamp(24px,4vw,56px);align-items:start}.ta{grid-area:a}.tb{grid-area:b}.tc{grid-area:c}
+@container (max-width:420px){.item{grid-template-columns:minmax(0,1fr) 6.4em 7.4em;gap:0 8px}.paid{font-size:13px;padding:0 6px}.amt{padding:0 8px}}
+@container (max-width:330px){.item{grid-template-columns:minmax(0,1fr) 7.6em;gap:6px 10px}.due{grid-row:2;grid-column:1/-1}.amt{grid-row:3;grid-column:1}.paid{grid-row:3;grid-column:2}.item .t{grid-row:4}}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.track{grid-template-columns:minmax(0,1fr);grid-template-areas:'a' 'b' 'c';grid-template-rows:auto}.tb{margin-top:20px}}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(3){padding-left:0}.src{display:none}}
-@media(max-width:600px){.mhead h2{flex-basis:100%;margin-bottom:6px}.mhead select{flex:1}.item{grid-template-columns:minmax(0,1fr) 6.6em 6.4em}.paid{width:100%}.iname{grid-row:1;grid-column:1}.amt{grid-row:1;grid-column:2}.paid{grid-row:1;grid-column:3;font-size:13px;padding:0 8px}.due{grid-row:2;grid-column:1/-1;text-align:left;padding-left:20px;margin-top:-6px}.rings{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.rcard{grid-template-columns:minmax(0,1fr);padding:14px;gap:10px}.ring{width:84px;height:84px}.ring figcaption{font-size:19px}dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:18px 18px 0 0;max-height:92dvh}dialog[open]{animation:sheet .26s var(--ease)}.ed{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.tools .note{margin:0;flex-basis:100%}.kpi b{font-size:clamp(20px,6.2vw,28px)}.fig{min-height:280px}.fig.short{min-height:130px}.trio b{font-size:19px}.trio{gap:8px}.trio div{padding:10px}.drop{grid-template-columns:minmax(0,1fr)}h2{font-size:24px}}
+@media(max-width:600px){.tb .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.tb .tools .btn{padding:0 8px;font-size:14px;justify-content:center}.mhead h2{flex-basis:100%;margin-bottom:6px}.mhead select{flex:1}.rings{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.rcard{padding:14px;gap:10px}.ring{width:84px;height:84px}.ring figcaption{font-size:19px}dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:18px 18px 0 0;max-height:92dvh}dialog[open]{animation:sheet .26s var(--ease)}.ed{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}.tools .note{margin:0;flex-basis:100%}.fig{min-height:280px}.fig.short{min-height:130px}.trio{gap:8px}.trio div{padding:10px}.drop{grid-template-columns:minmax(0,1fr)}.swipe{display:block}h2{font-size:24px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
 </style>
 </head>
@@ -276,6 +283,7 @@ details.zero summary{cursor:pointer;color:var(--muted);font-size:14px;min-height
   <section class="band" style="padding-top:0">
     <h2>All line items</h2>
     <p class="note" id="tblNote" style="margin:0 0 12px"></p>
+    <p class="note swipe">Swipe the table sideways to see every column.</p>
     <div class="tools">
       <button class="btn" type="button" data-add>+ Add item</button>
       <button class="btn ghost" type="button" id="addMonth">+ Add a month</button>
@@ -302,7 +310,7 @@ details.zero summary{cursor:pointer;color:var(--muted);font-size:14px;min-height
         <button class="btn" id="upBtn2" type="button">Choose file</button>
         <button class="btn ghost" id="dlBtn" type="button">Download Excel</button>
         <button class="btn ghost" id="restore" type="button" hidden>Restore original data</button>
-        <p class="note" style="margin:0;max-width:22ch" id="restoreNote" hidden>Restoring clears your edits and recorded payments. Undo brings them back.</p>
+        <p class="note" style="margin:0" id="restoreNote" hidden>Restoring clears your edits and recorded payments. Undo brings them back.</p>
       </div>
     </div>
     <p class="msg" id="msg" role="status"></p>
@@ -394,7 +402,7 @@ function headline() {
   const kp = [
     [aed(net[0]), `Net in ${mon(months[0])}`, net[0] < 0],
     [aed(last), `Net from ${mon(months[k])}, ${sgn(last - net[0])} better`, last < 0],
-    [Math.round(ratio0) + '%', `of income goes on expenses now, ${Math.round(ratioN)}% by ${mon(months[n - 1], true)}`, ratio0 > 100],
+    [Math.round(ratio0) + '%', `of income goes on expenses now, ${(Math.round(ratioN) + '% by ' + mon(months[n - 1], true)).replace(/ /g, '\u00a0')}`, ratio0 > 100],
     [aed(total), `${total < 0 ? 'Shortfall' : 'Surplus'} over all ${n} months`, total < 0]
   ];
   if (last - net[0] < 0) kp[1][1] = `Net from ${mon(months[k])}, ${num(net[0] - last)} worse`;
@@ -408,12 +416,15 @@ function headline() {
 /* ---------- charts ---------- */
 const svgEl = (W, H) => `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
 function axisX(W, H, B, x) {
-  let out = '', firstJan = M.months.findIndex(m => m.endsWith('-01'));
-  M.months.forEach((m, i) => {
-    const jan = m.endsWith('-01');
-    if (jan) out += `<line x1="${x(i)}" x2="${x(i)}" y1="${H - B}" y2="${H - B + 6}" stroke="var(--muted)"/><text x="${x(i) + 3}" y="${H - 6}">${m.slice(0, 4)}</text>`;
-    else if (i === 0 && (firstJan < 0 || (firstJan) * geo.bw > 54)) out += `<text x="${x(0)}" y="${H - 6}">${mon(m, true)}</text>`;
-  });
+  let out = '', s = 0;
+  const ms = M.months, n = ms.length;
+  for (let i = 1; i <= n; i++) {
+    if (i < n && !ms[i].endsWith('-01')) continue;
+    const w = (i - s) * geo.bw;
+    if (s > 0) out += `<line x1="${x(s)}" x2="${x(s)}" y1="${H - B}" y2="${H - B + 6}" stroke="var(--muted)"/>`;
+    if (w >= 36) out += `<text x="${x(s) + w / 2}" y="${H - 6}" text-anchor="middle">${ms[s].slice(0, 4)}</text>`;
+    s = i;
+  }
   return out;
 }
 function drawMain() {
@@ -434,7 +445,8 @@ function drawMain() {
   g += `<path d="${path(inc)}" fill="none" stroke="var(--sky)" stroke-width="2.5" ${cls}/><path d="${path(exp)}" fill="none" stroke="var(--ink)" stroke-width="2.5" ${cls}/>`;
   for (let i = 0; i < n; i++) if (M.rec[i]) g += `<circle cx="${x(i) + bw / 2}" cy="${y(M.act[i])}" r="${Math.max(2, Math.min(4, bw / 2.5))}" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>` + (M.actI[i] > 0 ? `<circle cx="${x(i) + bw / 2}" cy="${y(M.actI[i])}" r="${Math.max(2, Math.min(4, bw / 2.5))}" fill="var(--bg)" stroke="var(--sky)" stroke-width="2"/>` : '');
   const ye = exp[0] >= inc[0] ? y(exp[0]) - 8 : y(exp[0]) + 18, yi = inc[0] > exp[0] ? y(inc[0]) - 8 : y(inc[0]) + 18;
-  g += `<text class="lbl" x="${x(0) + 4}" y="${ye}" style="fill:var(--ink)">Expenses ${num(exp[0])}</text><text class="lbl" x="${x(0) + 4}" y="${yi}" style="fill:var(--sky)">Income ${num(inc[0])}</text>`;
+  const lx = x(0) + (M.rec[0] ? bw + 6 : 4);
+  g += `<text class="lbl" x="${lx}" y="${ye}" style="fill:var(--ink)">Expenses ${num(exp[0])}</text><text class="lbl" x="${lx}" y="${yi}" style="fill:var(--sky)">Income ${num(inc[0])}</text>`;
   g += axisX(W, H, B, x);
   s.firstElementChild.outerHTML = svgEl(W, H).replace('<svg', '<svg id="mainSvg" role="img" aria-label="Monthly income and expenses"') + g + '</svg>';
 }
