@@ -230,10 +230,12 @@ $('fReset').onclick=()=>{['fFrom','fTo','fStaff','fPay'].forEach(i=>$(i).value='
 const COLS=['Date','Item Code','Product Desctiption','Qty','Per Unit Price','Discount Per Unit','Discount %','Net Price','Net Total','Staff Name','Payment / Type'];
 function csv(){const q=v=>/[",\n]/.test(v=String(v??''))?'"'+v.replace(/"/g,'""')+'"':v;
  return [COLS.join(',')].concat(data.map(calc).map(r=>[r.date,r.code,r.desc,r.qty,r.price,r.disc,(r.pct*100).toFixed(2)+'%',r.net.toFixed(2),r.total.toFixed(2),r.staff,r.pay].map(q).join(','))).join('\n')}
-$('exp').onclick=async()=>{if(!data.length)return toast('Nothing to export yet');const text=csv();
- try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=`scc-billing-${today()}.csv`;document.body.appendChild(a);a.click();a.remove()}catch(e){}
- ask('Export CSV','If the download did not start, copy this text and save it as a .csv file. It opens in Excel.',null,{box:text});
- try{await navigator.clipboard.writeText(text);$('dlgP').textContent='Copied to your clipboard. If no download started, paste it into a file saved as .csv.'}catch(e){}};
+let dl=null;if(window.claude?.use)claude.use('downloads').then(d=>dl=d).catch(()=>{});
+$('exp').onclick=async()=>{if(!data.length)return toast('Nothing to export yet');const text=csv(),name=`scc-billing-${today()}.csv`;
+ if(dl){try{await dl.save({filename:name,data:text});return toast('CSV saved')}catch(e){}}
+ else if(!window.claude)try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();return toast('CSV downloaded')}catch(e){}
+ ask('Export CSV','Copy this text and save it as a .csv file. It opens in Excel.',null,{box:text});
+ try{await navigator.clipboard.writeText(text);$('dlgP').textContent='Copied to your clipboard. Paste it into a file saved as .csv to open it in Excel.'}catch(e){}};
 $('imp').onclick=()=>$('file').click();
 $('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  try{if(!window.XLSX)throw new Error('The Excel reader did not load. Check your connection, or import a CSV.');
