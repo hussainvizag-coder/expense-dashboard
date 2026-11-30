@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sharjah City Centre Billing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* VOICE: a calm night-shift sales desk, figures first, no fuss.
+   IDEA: the till's end-of-day Z-report, live as you ring up lines.
+   PICTURE: large daily net-sales chart with KPI figures floating beside it.
+   COLOUR and TYPE: plum-black ground, white ink, rose accent, dusk support; Inter Tight 300 + Inter.
+   LAYOUT: KPI strip, chart + breakdowns, then the billing form and editable ledger. */
+:root{color-scheme:dark;--bg:#1a0f1f;--bg2:#24162b;--bg3:#2f1f38;--line:#3d2a47;--ink:#fff;--mute:#b9a9c6;--rose:#ff8fa3;--dusk:#8f7aa8;--ok:#9be3c0}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,52px) max(5vw,16px);max-width:1340px;margin:0 auto}
+h1{font:300 clamp(32px,4.6vw,52px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 8px;text-wrap:balance}
+h2{font:500 22px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 14px}
+p{margin:0}.mute{color:var(--mute)}.small{font-size:13px}
+.top{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:8px 12px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+button{cursor:pointer;background:var(--bg3)}button.pri{background:var(--rose);color:#1a0f1f;border-color:var(--rose);font-weight:600}
+button.ghost{background:transparent}button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:24px}
+.kpi{background:var(--bg);padding:18px 18px 16px}
+.kpi b{display:block;overflow:hidden;text-overflow:ellipsis;font:300 clamp(24px,2.4vw,34px)/1.1 "Inter Tight",sans-serif;white-space:nowrap;margin:6px 0 4px}
+.kpi:first-child b{color:var(--rose)}.kpi b small{font-size:.5em;margin-right:4px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.bars .row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.bars .row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{height:12px;background:var(--bg3);border-radius:6px;overflow:hidden}.track i{display:block;height:100%;background:var(--dusk);border-radius:6px;transition:width .4s}
+.track i.top{background:var(--rose)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:20px}
+form.entry{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:end}
+form.entry .wide{grid-column:span 2}
+.preview{grid-column:span 2;font-size:14px;color:var(--mute);align-self:center}.preview strong{color:var(--ink);font-size:18px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--mute);font-weight:500;white-space:nowrap;cursor:pointer;user-select:none}
+td.num,th.num{text-align:right}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.empty{padding:40px 10px;text-align:center;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}.toast button{margin-left:10px;min-height:30px;padding:2px 10px;background:var(--bg);color:var(--ink);font-size:14px}
+dialog{background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:min(560px,92vw)}
+textarea{width:100%;min-height:160px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:13px/1.4 ui-monospace,monospace;padding:8px}
+details{margin-top:14px}summary{cursor:pointer;color:var(--mute)}
+@media(max-width:1000px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.grid,.three{grid-template-columns:minmax(0,1fr)}form.entry{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:first-child{grid-column:span 2}form.entry .wide,.preview{grid-column:span 2}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}.acts{justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+ <div class="top">
+  <div>
+   <h1 id="headline">Sharjah City Centre billing</h1>
+   <p class="mute" id="sub">Every bill you add is saved only in this browser on this device.</p>
+  </div>
+  <div class="filters">
+   <label>From<input type="date" id="fFrom"></label>
+   <label>To<input type="date" id="fTo"></label>
+   <label>Staff<select id="fStaff"></select></label>
+   <label>Payment<select id="fPay"></select></label>
+   <button class="ghost" id="fReset" type="button">Reset</button>
+  </div>
+ </div>
+ <section class="kpis" id="kpis" aria-label="Top five KPIs"></section>
+ <div class="grid">
+  <div class="card"><div class="bar"><h2 style="margin:0">Net sales by day</h2><span class="small mute">AED</span></div><div class="fig" id="trend"></div></div>
+  <div class="card"><h2>Top products by net sales</h2><div class="bars" id="bProd"></div></div>
+ </div>
+ <div class="three">
+  <div class="card"><h2>Sales by staff</h2><div class="bars" id="bStaff"></div></div>
+  <div class="card"><h2>Payment type</h2><div class="bars" id="bPay"></div></div>
+  <div class="card"><h2>Discount bands</h2><div class="bars" id="bDisc"></div></div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="card">
+  <h2 id="formTitle">Add a bill line</h2>
+  <form class="entry" id="entry" autocomplete="off">
+   <label>Date<input type="date" id="iDate" required></label>
+   <label>Item code<input id="iCode" list="codes"></label>
+   <label class="wide">Product description<input id="iDesc" list="descs" required></label>
+   <label>Qty<input type="number" id="iQty" min="0" step="any" value="1" required></label>
+   <label>Per unit price<input type="number" id="iPrice" min="0" step="0.01" required></label>
+   <label>Discount per unit<input type="number" id="iDisc" min="0" step="0.01" value="0"></label>
+   <label>Staff name<input id="iStaff" list="staffs"></label>
+   <label>Payment / type<input id="iPay" list="pays" placeholder="Cash, Card…"></label>
+   <p class="preview" id="preview" aria-live="polite"></p>
+   <button class="pri" type="submit" id="save">Add line</button>
+   <button class="ghost" type="button" id="cancel" hidden>Cancel edit</button>
+  </form>
+  <datalist id="codes"></datalist><datalist id="descs"></datalist><datalist id="staffs"></datalist>
+  <datalist id="pays"><option>Cash</option><option>Card</option><option>Credit</option><option>Online</option></datalist>
+ </div>
+
+ <div class="card" style="margin-top:20px">
+  <div class="bar">
+   <h2 style="margin:0">Bill ledger <span class="mute small" id="count"></span></h2>
+   <div class="filters">
+    <input type="search" id="q" placeholder="Search item, code, staff" aria-label="Search">
+    <button type="button" id="imp">Import Excel / CSV</button>
+    <button type="button" id="exp">Export CSV</button>
+    <button type="button" id="demo">Load demo data</button>
+    <button type="button" class="ghost" id="clear">Clear all</button>
+   </div>
+  </div>
+  <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
+  <div class="scroll"><table class="stack" id="tbl"><thead><tr>
+   <th data-k="date">Date</th><th data-k="code">Item code</th><th data-k="desc">Product</th><th class="num" data-k="qty">Qty</th><th class="num" data-k="price">Unit price</th><th class="num" data-k="disc">Disc/unit</th><th class="num" data-k="pct">Disc %</th><th class="num" data-k="net">Net price</th><th class="num" data-k="total">Net total</th><th data-k="staff">Staff</th><th data-k="pay">Payment</th><th></th>
+  </tr></thead><tbody id="rows"></tbody></table></div>
+  <button type="button" id="more" hidden style="margin-top:12px">Show more</button>
+  <div class="empty" id="empty" hidden>No bill lines yet. Add one above, import your Excel sheet, or load demo data to explore.</div>
+  <details><summary>How your data is stored</summary><p class="small mute" style="margin-top:8px">Lines live in this browser's local storage under this page's address. Anyone opening the same link gets their own empty ledger; nobody else can see yours. Clearing browser data erases it, so use Export CSV for a backup and Import to restore it or move to another device. Import reads the Master sheet columns: Date, Item Code, Product Desctiption, Qty, Per Unit Price, Discount Per Unit, Staff Name, Payment / Type. Discount %, Net Price and Net Total are recalculated with the sheet's own formulas.</p></details>
+ </div>
+</section>
+
+<dialog id="dlg"><h2 id="dlgT"></h2><p class="small mute" id="dlgP"></p><textarea id="dlgX" readonly hidden></textarea>
+ <div class="bar" style="margin:14px 0 0;justify-content:flex-end"><button class="ghost" id="dlgNo">Cancel</button><button class="pri" id="dlgOk">OK</button></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const KEY='scc-billing-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const aed=(n,d=2)=>n.toLocaleString('en-AE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const short=n=>Math.abs(n)>=1e6?(n/1e6).toFixed(1)+'M':Math.abs(n)>=1e3?(n/1e3).toFixed(1)+'k':Math.round(n)+'';
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const calc=r=>{const net=r.price-r.disc;return{...r,pct:r.price?r.disc/r.price:0,net,total:r.qty*net}};
+let store=true,data=[];
+try{data=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){store=false}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));store=true}catch(e){store=false}};
+let editId=null,sortK='date',sortD=-1,shown=50;
+
+function toast(msg,undoFn){const t=$('toast');t.innerHTML=esc(msg)+(undoFn?'<button id="undoB">Undo</button>':'');t.classList.add('on');
+ if(undoFn)$('undoB').onclick=()=>{undoFn();t.classList.remove('on')};clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),5000)}
+function ask(title,text,ok,{box}={}){$('dlgT').textContent=title;$('dlgP').textContent=text;const x=$('dlgX');x.hidden=!box;if(box)x.value=box;
+ $('dlgNo').hidden=!ok;$('dlgOk').textContent=ok?'Confirm':'Close';$('dlgOk').onclick=()=>{$('dlg').close();ok&&ok()};$('dlgNo').onclick=()=>$('dlg').close();$('dlg').showModal();if(box){x.focus();x.select()}}
+
+function filtered(){const f=$('fFrom').value,t=$('fTo').value,s=$('fStaff').value,p=$('fPay').value;
+ return data.map(calc).filter(r=>(!f||r.date>=f)&&(!t||r.date<=t)&&(!s||r.staff===s)&&(!p||r.pay===p))}
+function group(rows,k){const m=new Map;for(const r of rows){const key=r[k]||'Unassigned';m.set(key,(m.get(key)||0)+r.total)}return[...m].sort((a,b)=>b[1]-a[1])}
+function bars(el,arr,lim=6){if(!arr.length){$(el).innerHTML='<p class="mute small">No data in this view.</p>';return}
+ const max=Math.max(...arr.map(a=>a[1]),1);$(el).innerHTML=arr.slice(0,lim).map(([k,v])=>`<div class="row"><span title="${esc(k)}">${esc(k)}</span><div class="track"><i class="${v===max?'top':''}" style="width:${Math.max(0,v/max*100)}%"></i></div><span class="num">${aed(v,0)}</span></div>`).join('')}
+
+function kpis(rows){const net=rows.reduce((a,r)=>a+r.total,0),gross=rows.reduce((a,r)=>a+r.qty*r.price,0),disc=gross-net,units=rows.reduce((a,r)=>a+r.qty,0);
+ const st=group(rows,'staff')[0];
+ const k=[['Net sales',`<small>AED</small>${aed(net)}`,`${rows.length} bill line${rows.length===1?'':'s'}`],
+  ['Gross sales',`<small>AED</small>${aed(gross)}`,'before discounts'],
+  ['Discount given',`<small>AED</small>${aed(disc)}`,gross?`${(disc/gross*100).toFixed(1)}% of gross`:'—'],
+  ['Units sold',aed(units,units%1?2:0),rows.length?`avg AED ${aed(net/units||0)} per unit`:'—'],
+  ['Top staff',st?esc(st[0]):'—',st?`AED ${aed(st[1],0)} · ${net?(st[1]/net*100).toFixed(0):0}% of net`:'no sales yet']];
+ $('kpis').innerHTML=k.map(([l,v,s])=>`<div class="kpi"><span class="small mute">${l}</span><b>${v}</b><span class="small mute">${esc(s)}</span></div>`).join('');
+ const days=new Set(rows.map(r=>r.date)).size;
+ $('headline').textContent=rows.length?`AED ${aed(net,0)} net sales across ${days} day${days===1?'':'s'}`:'Sharjah City Centre billing';
+}
+
+const trendEl=$('trend');
+function drawTrend(){const rows=filtered();const m=new Map;for(const r of rows)m.set(r.date,(m.get(r.date)||0)+r.total);
+ const pts=[...m].filter(p=>p[0]).sort((a,b)=>a[0]<b[0]?-1:1);const W=trendEl.clientWidth,H=trendEl.clientHeight;
+ if(!pts.length){trendEl.innerHTML='<p class="empty">Add bill lines with dates to see the daily trend.</p>';return}
+ const narrow=W<520,pl=narrow?8:52,pr=12,pt=16,pb=30,iw=W-pl-pr,ih=H-pt-pb,max=Math.max(...pts.map(p=>p[1]))*1.1||1;
+ const bw=Math.max(2,Math.min(40,iw/pts.length*0.7)),x=i=>pl+(i+.5)*iw/pts.length,y=v=>pt+ih-v/max*ih;
+ let g='';if(!narrow)for(let i=0;i<=4;i++){const v=max*i/4;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#3d2a47"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" fill="#b9a9c6" font-size="12">${short(v)}</text>`}
+ const step=Math.ceil(pts.length/(narrow?4:8));const best=pts.reduce((a,p)=>p[1]>a[1]?p:a);
+ const b=pts.map((p,i)=>`<rect x="${x(i)-bw/2}" y="${y(p[1])}" width="${bw}" height="${Math.max(1,pt+ih-y(p[1]))}" rx="3" fill="${p===best?'#ff8fa3':'#8f7aa8'}"><title>${esc(p[0])}: AED ${aed(p[1])}</title></rect>`+
+  (i%step===0?`<text x="${x(i)}" y="${H-10}" text-anchor="middle" fill="#b9a9c6" font-size="12">${esc(p[0].slice(5))}</text>`:'')).join('');
+ const bi=pts.indexOf(best),lx=Math.min(Math.max(x(bi),pl+60),W-pr-60);
+ trendEl.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Daily net sales">${g}${b}<text x="${lx}" y="${Math.max(12,y(best[1])-6)}" text-anchor="middle" fill="#fff" font-size="12">Best ${esc(best[0].slice(5))}: ${short(best[1])}</text></svg>`}
+const trendRO=new ResizeObserver(drawTrend);trendRO.observe(trendEl);
+
+function opts(id,vals,label){const el=$(id),cur=el.value;el.innerHTML=`<option value="">${label}</option>`+vals.map(v=>`<option>${esc(v)}</option>`).join('');el.value=vals.includes(cur)?cur:''}
+const uniq=k=>[...new Set(data.map(r=>r[k]).filter(Boolean))].sort();
+
+function table(rows){const q=$('q').value.trim().toLowerCase();
+ let r=rows.filter(x=>!q||[x.code,x.desc,x.staff,x.pay].join(' ').toLowerCase().includes(q));
+ r.sort((a,b)=>{const A=a[sortK],B=b[sortK];return(A<B?-1:A>B?1:0)*sortD||(b.id>a.id?1:-1)});
+ $('count').textContent=`· ${r.length} of ${data.length}`;$('empty').hidden=data.length>0;
+ const total=r.length;r=r.slice(0,shown);$('more').hidden=total<=shown;$('more').textContent=`Show more (${total-shown} hidden)`;
+ $('rows').innerHTML=r.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.code)}</td><td>${esc(x.desc)}</td><td class="num">${aed(x.qty,x.qty%1?2:0)}</td><td class="num">${aed(x.price)}</td><td class="num">${aed(x.disc)}</td><td class="num">${(x.pct*100).toFixed(2)}%</td><td class="num">${aed(x.net)}</td><td class="num"><strong>${aed(x.total)}</strong></td><td>${esc(x.staff)}</td><td>${esc(x.pay)}</td><td><div class="acts"><button class="sm" data-e="${esc(x.id)}">Edit</button><button class="sm ghost" data-d="${esc(x.id)}">Delete</button></div></td></tr>`).join('');
+ document.querySelectorAll('#tbl th[data-k]').forEach(th=>{th.textContent=th.textContent.replace(/ [▲▼]$/,'')+(th.dataset.k===sortK?(sortD>0?' ▲':' ▼'):'')})}
+
+function render(){opts('fStaff',uniq('staff'),'All staff');opts('fPay',uniq('pay'),'All payments');
+ for(const [id,k] of [['codes','code'],['descs','desc'],['staffs','staff']])$(id).innerHTML=uniq(k).map(v=>`<option value="${esc(v)}">`).join('');
+ const rows=filtered();kpis(rows);drawTrend();bars('bProd',group(rows,'desc'),7);bars('bStaff',group(rows,'staff'));bars('bPay',group(rows,'pay'));
+ const bands=[['No discount',0,0],['Up to 10%',0,.1],['10–25%',.1,.25],['25–50%',.25,.5],['Over 50%',.5,2]];
+ bars('bDisc',bands.map(([l,lo,hi])=>[l,rows.filter(r=>hi===0?r.pct===0:r.pct>lo&&r.pct<=hi).reduce((a,r)=>a+r.total,0)]).filter(b=>b[1]>0),5);
+ table(rows);if(!store)$('sub').textContent='This browser is blocking local storage, so lines will be lost when you close the page. Export CSV to keep them.'}
+
+function preview(){const q=+$('iQty').value||0,p=+$('iPrice').value||0,d=+$('iDisc').value||0;
+ $('preview').innerHTML=`Net price AED ${aed(p-d)} · ${p?(d/p*100).toFixed(2):'0.00'}% off<br><strong>Net total AED ${aed(q*(p-d))}</strong>`;
+ $('iDisc').setCustomValidity(d>p?'Discount cannot exceed the unit price':'')}
+['iQty','iPrice','iDisc'].forEach(i=>$(i).addEventListener('input',preview));
+$('iDesc').addEventListener('change',()=>{const last=[...data].reverse().find(r=>r.desc===$('iDesc').value);if(last&&!editId){$('iCode').value||($('iCode').value=last.code);$('iPrice').value||($('iPrice').value=last.price)}});
+$('iCode').addEventListener('change',()=>{const last=[...data].reverse().find(r=>r.code===$('iCode').value);if(last&&!editId){$('iDesc').value||($('iDesc').value=last.desc);$('iPrice').value||($('iPrice').value=last.price)}});
+
+function resetForm(){editId=null;$('entry').reset();$('iDate').value=today();$('iQty').value=1;$('iDisc').value=0;
+ $('save').textContent='Add line';$('formTitle').textContent='Add a bill line';$('cancel').hidden=true;preview()}
+$('entry').addEventListener('submit',e=>{e.preventDefault();
+ const r={date:$('iDate').value,code:$('iCode').value.trim(),desc:$('iDesc').value.trim(),qty:+$('iQty').value||0,price:+$('iPrice').value||0,disc:+$('iDisc').value||0,staff:$('iStaff').value.trim(),pay:$('iPay').value.trim()};
+ if(editId){const i=data.findIndex(x=>x.id===editId);data[i]={...data[i],...r};toast('Line updated')}else{data.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),...r});toast('Line added')}
+ const keep={date:r.date,staff:r.staff,pay:r.pay};save();resetForm();$('iDate').value=keep.date;$('iStaff').value=keep.staff;$('iPay').value=keep.pay;render();$('iDesc').focus()});
+$('cancel').onclick=resetForm;$('more').onclick=()=>{shown+=100;render()};
+$('rows').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.e){const r=data.find(x=>x.id===b.dataset.e);editId=r.id;for(const [i,k] of [['iDate','date'],['iCode','code'],['iDesc','desc'],['iQty','qty'],['iPrice','price'],['iDisc','disc'],['iStaff','staff'],['iPay','pay']])$(i).value=r[k];
+  $('save').textContent='Save changes';$('formTitle').textContent='Edit bill line';$('cancel').hidden=false;preview();$('entry').scrollIntoView({behavior:'smooth',block:'center'})}
+ if(b.dataset.d){const i=data.findIndex(x=>x.id===b.dataset.d),[gone]=data.splice(i,1);save();render();toast('Line deleted',()=>{data.splice(i,0,gone);save();render()})}});
+document.querySelectorAll('#tbl th[data-k]').forEach(th=>th.addEventListener('click',()=>{sortD=sortK===th.dataset.k?-sortD:-1;sortK=th.dataset.k;render()}));
+['fFrom','fTo','fStaff','fPay'].forEach(i=>$(i).addEventListener('change',render));$('q').addEventListener('input',render);
+$('fReset').onclick=()=>{['fFrom','fTo','fStaff','fPay'].forEach(i=>$(i).value='');render()};
+
+const COLS=['Date','Item Code','Product Desctiption','Qty','Per Unit Price','Discount Per Unit','Discount %','Net Price','Net Total','Staff Name','Payment / Type'];
+function csv(){const q=v=>/[",\n]/.test(v=String(v??''))?'"'+v.replace(/"/g,'""')+'"':v;
+ return [COLS.join(',')].concat(data.map(calc).map(r=>[r.date,r.code,r.desc,r.qty,r.price,r.disc,(r.pct*100).toFixed(2)+'%',r.net.toFixed(2),r.total.toFixed(2),r.staff,r.pay].map(q).join(','))).join('\n')}
+$('exp').onclick=async()=>{if(!data.length)return toast('Nothing to export yet');const text=csv();
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=`scc-billing-${today()}.csv`;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+ ask('Export CSV','If the download did not start, copy this text and save it as a .csv file. It opens in Excel.',null,{box:text});
+ try{await navigator.clipboard.writeText(text);$('dlgP').textContent='Copied to your clipboard. If no download started, paste it into a file saved as .csv.'}catch(e){}};
+$('imp').onclick=()=>$('file').click();
+$('file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{if(!window.XLSX)throw new Error('The Excel reader did not load. Check your connection, or import a CSV.');
+  const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true}),ws=wb.Sheets['Master']||wb.Sheets[wb.SheetNames[0]];
+  const raw=XLSX.utils.sheet_to_json(ws,{defval:'',raw:true});const norm=s=>String(s).toLowerCase().replace(/[^a-z]/g,'');
+  const pick=(o,...names)=>{for(const k in o)if(names.some(n=>norm(k).startsWith(n)))return o[k];return''};
+  const dt=v=>v instanceof Date?new Date(v.getTime()-v.getTimezoneOffset()*6e4).toISOString().slice(0,10):typeof v==='number'?new Date(Math.round((v-25569)*864e5)).toISOString().slice(0,10):(()=>{const s=String(v).trim(),m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`:s.slice(0,10)})();
+  const n=v=>+String(v).replace(/[^0-9.\-]/g,'')||0;
+  const add=raw.map((o,i)=>({id:Date.now().toString(36)+i,date:dt(pick(o,'date'))||'',code:String(pick(o,'itemcode')).trim(),desc:String(pick(o,'product')).trim(),qty:n(pick(o,'qty')),price:n(pick(o,'perunitprice','unitprice')),disc:n(pick(o,'discountperunit','discunit')),staff:String(pick(o,'staff')).trim(),pay:String(pick(o,'payment')).trim()}))
+   .filter(r=>r.qty||r.price||r.desc);
+  if(!add.length)throw new Error('No bill lines found. The first row must hold the column names.');
+  const noDate=add.filter(r=>!r.date).length;add.forEach(r=>r.date||(r.date=today()));
+  const before=data.slice();data=data.concat(add);save();render();toast(`Imported ${add.length} line${add.length===1?'':'s'}${noDate?`, ${noDate} without a date set to today`:''}`,()=>{data=before;save();render()})
+ }catch(err){ask('Import failed',err.message||String(err),null)}});
+
+$('demo').onclick=()=>{const items=[['SCC-1001','Wireless earbuds',149],['SCC-1002','Phone case',39],['SCC-1003','USB-C charger 30W',79],['SCC-2001','Cotton T-shirt',59],['SCC-2002','Denim jeans',189],['SCC-3001','Perfume 100ml',320],['SCC-3002','Oud gift set',450],['SCC-4001','Kids backpack',95],['SCC-5001','Dates box 1kg',65],['SCC-5002','Arabic coffee 500g',48]];
+ const staff=['Aisha','Rahul','Omar','Maria','Faisal'],pays=['Cash','Card','Card','Card','Online','Credit'];let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+ const add=[];for(let d=29;d>=0;d--){const date=new Date(Date.now()-d*864e5).toISOString().slice(0,10),n=4+Math.floor(rnd()*9);
+  for(let j=0;j<n;j++){const it=items[Math.floor(rnd()*items.length)],dp=[0,0,0,.05,.1,.15,.2,.25,.5][Math.floor(rnd()*9)];
+   add.push({id:'demo'+d+'-'+j,date,code:it[0],desc:it[1],qty:1+Math.floor(rnd()*rnd()*4),price:it[2],disc:+(it[2]*dp).toFixed(2),staff:staff[Math.floor(rnd()*5)],pay:pays[Math.floor(rnd()*6)]})}}
+ const before=data.slice();data=data.filter(r=>!String(r.id).startsWith('demo')).concat(add);save();render();toast(`Loaded ${add.length} demo lines (made-up sample data)`,()=>{data=before;save();render()})};
+$('clear').onclick=()=>{if(!data.length)return;ask('Clear all lines?',`This removes all ${data.length} bill lines from this browser. Export CSV first if you want a backup.`,()=>{const before=data;data=[];save();render();toast('All lines cleared',()=>{data=before;save();render()})})};
+
+resetForm();render();
+}
+</script>
+</body>
+</html>
