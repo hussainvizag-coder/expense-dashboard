@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Distributor Margin Calculator</title>
+<style>
+:root{
+  --bg:#f4f6f9;--surface:#ffffff;--surface2:#f8fafc;--border:#e2e7ee;--border2:#cfd7e2;
+  --text:#191919;--muted:#5c6675;--muted2:#8590a0;
+  --accent:#1f5fb8;--accent-soft:#e8f0fb;
+  --s1:#257de0;--s2:#f47230;--s3:#00b894;
+  --good:#0a7d22;--bad:#c62828;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}
+header{background:#14233b;color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.2px}
+header .sub{color:#aebbd0;font-size:12.5px}
+header .spacer{flex:1}
+header .saved{font-size:12px;color:#9fd8b0}
+nav{background:#fff;border-bottom:1px solid var(--border);padding:0 16px;display:flex;gap:2px;overflow-x:auto;position:sticky;top:0;z-index:20}
+nav button{border:0;background:none;padding:12px 16px;cursor:pointer;color:var(--muted);font-weight:550;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.active{color:var(--accent);border-bottom-color:var(--accent)}
+nav button:hover{color:var(--text)}
+main{padding:20px 24px 60px;max-width:1600px;margin:0 auto}
+section.page{display:none}
+section.page.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 4px}
+.card .hint{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.toolbar label{display:flex;flex-direction:column;font-size:11.5px;color:var(--muted);gap:3px;font-weight:550;text-transform:uppercase;letter-spacing:.3px}
+.toolbar .grow{flex:1}
+input[type=text],input[type=number],input[type=search],select{border:1px solid var(--border2);border-radius:7px;padding:7px 9px;background:#fff;min-width:0}
+input:focus,select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.btn{border:1px solid var(--border2);background:#fff;border-radius:7px;padding:7px 13px;cursor:pointer;font-weight:550;white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#184e99}
+.btn.danger{color:var(--bad)}
+.btn.small{padding:3px 8px;font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.kpi .label{font-size:12px;color:var(--muted);font-weight:550}
+.kpi .value{font-size:24px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .note{font-size:12px;color:var(--muted2);margin-top:2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:1000px){.grid2{grid-template-columns:1fr}}
+.tablewrap{overflow:auto;max-height:70vh;border:1px solid var(--border);border-radius:8px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+th{background:#eef2f7;position:sticky;top:0;z-index:2;font-size:12px;color:#334;font-weight:650;cursor:pointer;user-select:none}
+th.nosort{cursor:default}
+th .f{display:block;font-weight:400;color:var(--muted2);font-size:11px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:hover td{background:#f6f9fd}
+td.name{white-space:normal;min-width:220px;max-width:340px}
+td.hl,th.hl{background:#f1f7ee}
+tbody tr:hover td.hl{background:#e6f1e1}
+#calcTable td:first-child,#masterTable td:first-child{position:sticky;left:0;background:#fff;z-index:1;box-shadow:1px 0 0 var(--border)}
+#calcTable th:first-child,#masterTable th:first-child{position:sticky;left:0;z-index:3}
+tbody tr:hover td:first-child{background:#f6f9fd}
+tfoot td{font-weight:650;background:#f3f5f8;position:sticky;bottom:0}
+.tag{display:inline-block;padding:1px 7px;border-radius:10px;font-size:11.5px;background:#eef2f7;color:#334;margin:1px 2px 1px 0}
+.tag.excl{background:#fff1e8;color:#a3410c}
+.tag.promo{background:#fdeef5;color:#a3215a}
+.tag.fast{background:#e6f6f1;color:#0b6b55}
+.up{color:var(--good)} .down{color:var(--bad)}
+.chart{width:100%;overflow:visible}
+.chart text{font-size:11.5px;fill:#555}
+.chart .lbl{fill:#191919;font-weight:600}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+#tip{position:fixed;pointer-events:none;background:#14233b;color:#fff;padding:7px 10px;border-radius:6px;font-size:12px;line-height:1.4;display:none;z-index:100;max-width:300px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;margin-top:6px}
+.flow .step{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:6px 10px}
+.flow .step b{display:block;font-size:11px;color:var(--muted);font-weight:550}
+.flow .arrow{color:var(--muted2)}
+.settings{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.settings label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:550}
+.settings small{font-weight:400;color:var(--muted2)}
+dialog{border:0;border-radius:12px;padding:0;width:min(720px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(15,25,40,.45)}
+dialog form{padding:20px 22px}
+dialog h3{margin:0 0 14px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.formgrid label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:550}
+.formgrid .full{grid-column:1/-1}
+.checks{display:flex;flex-wrap:wrap;gap:10px;font-weight:400;color:var(--text)}
+.checks label{flex-direction:row;align-items:center;gap:5px;color:var(--text);font-weight:400}
+.dlgfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+.count{color:var(--muted);font-size:12.5px;margin-left:auto;align-self:center}
+input.cell{width:80px;text-align:right;padding:4px 6px}
+input.cellname{width:200px;padding:4px 6px}
+@media print{
+  header,nav,.toolbar,.noprint,.btn{display:none!important}
+  section.page{display:none!important}
+  section.page.printing{display:block!important}
+  body{background:#fff}
+  .card{border:0;padding:0}
+  .tablewrap{max-height:none;overflow:visible;border:0}
+  th{position:static}
+  tfoot td{position:static}
+}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Distributor Margin Calculator</h1>
+    <div class="sub">RRP, retailer margin, distributor margin and GP per product. Works offline; data is saved in this browser.</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="saved" id="savedMsg"></span>
+</header>
+<nav id="tabs">
+  <button data-page="dashboard" class="active">Dashboard</button>
+  <button data-page="calc">Price Calculator</button>
+  <button data-page="retailers">Retailers</button>
+  <button data-page="master">Master Price List</button>
+  <button data-page="settings">Settings &amp; Data</button>
+</nav>
+<main>
+
+<!-- DASHBOARD -->
+<section class="page active" id="page-dashboard">
+  <div class="toolbar">
+    <label>Platform<select id="dPlat"></select></label>
+    <label>Exclusive / Common<select id="dType"></select></label>
+    <label>Brand remark<select id="dRemark"></select></label>
+    <label>Status<select id="dStatus"></select></label>
+    <span class="count" id="dCount"></span>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card">
+    <h2>Platform-wise margin summary</h2>
+    <p class="hint">One unit of every product listed on each platform. Totals are in SAR unless marked USD.</p>
+    <div class="tablewrap" style="max-height:none"><table id="platTable"></table></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Margin split per platform (SAR, 1 unit of each listed product)</h2>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Retailer margin</span><span><i style="background:var(--s2)"></i>Distributor GP</span><span><i style="background:var(--s3)"></i>Shipping &amp; customs</span></div>
+      <svg class="chart" id="chartPlat"></svg>
+    </div>
+    <div class="card">
+      <h2>Top 10 products by distributor GP per unit</h2>
+      <p class="hint" id="topHint"></p>
+      <svg class="chart" id="chartTop"></svg>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Distributor GP by product group</h2>
+      <p class="hint">Product groups come from the item name (Mesh, KVM, HDMI Cable, Switches and so on).</p>
+      <svg class="chart" id="chartGroup"></svg>
+    </div>
+    <div class="card">
+      <h2>How one RRP splits (average product)</h2>
+      <p class="hint">Average of the filtered products: where each SAR of the shelf price goes.</p>
+      <svg class="chart" id="chartSplit"></svg>
+    </div>
+  </div>
+</section>
+
+<!-- CALCULATOR -->
+<section class="page" id="page-calc">
+  <div class="card">
+    <h2>Price calculator</h2>
+    <p class="hint">Same formulas as the Excel sheet. Pick a platform to apply that retailer's margin. "All platforms" shows one line for every product on every platform it is listed on.</p>
+    <div class="flow" id="flow"></div>
+  </div>
+  <div class="toolbar">
+    <label>Platform<select id="cPlat"></select></label>
+    <label>Exclusive / Common<select id="cType"></select></label>
+    <label>Brand remark<select id="cRemark"></select></label>
+    <label>Status<select id="cStatus"></select></label>
+    <label class="grow">Search<input type="search" id="cSearch" placeholder="Item, part number or UPC"></label>
+    <button class="btn primary" id="addItemBtn">+ Add item</button>
+    <button class="btn" id="calcCsv">Export CSV</button>
+  </div>
+  <div class="tablewrap"><table id="calcTable"></table></div>
+  <div class="count" style="margin-top:6px" id="cCount"></div>
+</section>
+
+<!-- RETAILERS -->
+<section class="page" id="page-retailers">
+  <div class="card">
+    <h2>Retailer listing</h2>
+    <p class="hint">Enter each retailer's margin. The Price Calculator, Master Price List and Dashboard update straight away. The Excel sheet uses 40% (Jarir margin) for every product.</p>
+    <div class="toolbar">
+      <label>New retailer name<input type="text" id="newRetName" placeholder="e.g. Virgin Megastore"></label>
+      <label>Margin %<input type="number" id="newRetMargin" value="40" step="0.1" style="width:100px"></label>
+      <button class="btn primary" id="addRetBtn">+ Add retailer</button>
+    </div>
+    <div class="tablewrap" style="max-height:none"><table id="retTable"></table></div>
+  </div>
+</section>
+
+<!-- MASTER -->
+<section class="page" id="page-master">
+  <div class="card">
+    <h2>Master price list</h2>
+    <p class="hint">One line per product: shelf price, ex-VAT price, the price each retailer buys at, and the billing to the distributor in USD. Retailer columns show "–" where the product is not listed.</p>
+    <div class="toolbar">
+      <label class="grow">Search<input type="search" id="mSearch" placeholder="Item, part number or UPC"></label>
+      <label>Exclusive / Common<select id="mType"></select></label>
+      <button class="btn" id="mCsv">Export CSV</button>
+      <button class="btn" id="mPrint">Print / Save as PDF</button>
+    </div>
+    <div class="tablewrap"><table id="masterTable"></table></div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="page-settings">
+  <div class="card">
+    <h2>Calculation settings</h2>
+    <p class="hint">These match row 1 of the Excel sheet. Change them and every page recalculates.</p>
+    <div class="settings">
+      <label>VAT % <small>Excel J1. Ex VAT = RRP − RRP × VAT</small><input type="number" step="0.01" id="sVat"></label>
+      <label>Shipping &amp; customs % <small>Excel L1</small><input type="number" step="0.01" id="sShip"></label>
+      <label>Distributor margin % <small>Excel M1 (AMIT margin)</small><input type="number" step="0.01" id="sDist"></label>
+      <label>SAR per USD <small>Excel column N divides by 3.75</small><input type="number" step="0.0001" id="sFx"></label>
+      <label>Distributor name<input type="text" id="sDistName"></label>
+    </div>
+    <div style="margin-top:14px"><button class="btn" id="resetSettings">Reset settings to Excel values</button></div>
+  </div>
+  <div class="card">
+    <h2>Save, back up and share</h2>
+    <p class="hint">Everything you change is saved automatically in this browser on this laptop. To move data to another laptop, or to keep a safe copy, download a backup file and load it on the other laptop.</p>
+    <div class="toolbar">
+      <button class="btn primary" id="backupBtn">Download backup (.json)</button>
+      <label class="btn" style="flex-direction:row;text-transform:none;font-size:14px;color:var(--text);letter-spacing:0">Load backup<input type="file" id="restoreFile" accept=".json,application/json" hidden></label>
+      <label class="btn" style="flex-direction:row;text-transform:none;font-size:14px;color:var(--text);letter-spacing:0">Import products from CSV<input type="file" id="importCsv" accept=".csv,text/csv" hidden></label>
+      <button class="btn" id="templateCsv">Download CSV template</button>
+      <button class="btn danger" id="resetAll">Reset everything to the Excel data</button>
+    </div>
+    <p class="hint" style="margin:0">CSV import adds new part numbers and updates existing ones. Columns: Item name, UPC, Part Number, Status, Listed Platforms (separated by /), Exclusive / Common, Brand remark, Current Pricing, New Pricing.</p>
+  </div>
+</section>
+</main>
+
+<dialog id="itemDlg">
+  <form method="dialog" id="itemForm">
+    <h3 id="itemDlgTitle">Add item</h3>
+    <div class="formgrid">
+      <label class="full">Item name<input type="text" name="name" required></label>
+      <label>Part number<input type="text" name="part" required></label>
+      <label>UPC<input type="text" name="upc"></label>
+      <label>Status<input type="text" name="status" list="statusList" value="New Listing"></label>
+      <label>Exclusive / Common<select name="type"><option>Common</option><option>Exclusive</option></select></label>
+      <label>Brand remark<input type="text" name="remark" list="remarkList" value="Normal"></label>
+      <label>Current pricing (SAR)<input type="number" name="cur" step="0.01"></label>
+      <label>New pricing / RRP incl. VAT (SAR)<input type="number" name="rrp" step="0.01" required></label>
+      <div class="full"><span style="font-size:12.5px;color:var(--muted);font-weight:550">Listed platforms</span><div class="checks" id="platChecks"></div></div>
+    </div>
+    <datalist id="statusList"></datalist><datalist id="remarkList"></datalist>
+    <div class="dlgfoot">
+      <button class="btn danger" value="delete" id="itemDelete" formnovalidate>Delete item</button>
+      <span style="flex:1"></span>
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn primary" value="save">Save</button>
+    </div>
+  </form>
+</dialog>
+<div id="tip"></div>
+
+<script>
+"use strict";
+const SEED_PRODUCTS = [{"name":"Wireless BE 3600 Wi-Fi 7 Dual- Band","upc":"790069482052","part":"C36","status":"New Listing","platforms":["Amazon"],"type":"Exclusive","remark":"Launch Promotion","cur":299,"rrp":399},{"name":"Wireless AX 3000 Wi-Fi 6 Dual-Band","upc":"790069483691","part":"DWA-X3010","status":"New Listing","platforms":["Amazon"],"type":"Exclusive","remark":"Launch Promotion","cur":99,"rrp":139},{"name":"5G Mobile Router","upc":"790169005618","part":"DWR-500V","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":799,"rrp":799},{"name":"Wireless Mesh AX 1500 Wi-Fi 6","upc":"790069459627","part":"R15/BNA","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":179,"rrp":199},{"name":"18 In 1 Type C Hub","upc":"790169007292","part":"DUB-C118","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":499,"rrp":579},{"name":"Wireless Mesh AX 3000 Wi-Fi 6","upc":"790069474705","part":"M30/MME","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":349,"rrp":399},{"name":"Wireless Mesh AX 5400 Wi-Fi 6E","upc":"790069474064","part":"DIR-XE5480/MNA2","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":989,"rrp":1199},{"name":"8 Port KVM Switch","upc":"790069333675","part":"KVM-440/DSE","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":740,"rrp":799},{"name":"16 Port KVM Switch","upc":"790169007223","part":"KVM-450H","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":2499,"rrp":2799},{"name":"8 Port KVM Switch","upc":"790169007216","part":"KVM-440H","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":1499,"rrp":1649},{"name":"Wireless AX 3000 Wi-Fi 6 Dual Band Business Cloud Access Points","upc":"790169007483","part":"DLA-X301","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":399,"rrp":469},{"name":"HDMI Cable","upc":"790169002853","part":"HCB-4AABLBR-15","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":149,"rrp":199},{"name":"Wireless Mesh AX 3200 Wi-Fi 6","upc":"790069475382","part":"M32/MNA3","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":999,"rrp":1149},{"name":"5 Port Unmanged Gigabit Ethernet Switches","upc":"790069363979","part":"DGS-1005A/B","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":49,"rrp":49},{"name":"Wireless Mesh BE 3600 Wi-Fi 7","upc":"790169007179","part":"DIR-BE364K","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":399,"rrp":469},{"name":"HDMI Cable","upc":"790169001153","part":"HCB-4AABLBR-30","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":329,"rrp":389},{"name":"HDMI Cable","upc":"790169001849","part":"HCB-4AABLBR-20","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":249,"rrp":289},{"name":"HDMI Cable","upc":"790169001832","part":"HCB-4AABLBR-10","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":99,"rrp":109},{"name":"100W GaN Chargers","upc":"790169007421","part":"DPC-1003","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":199,"rrp":229},{"name":"Wireless Mesh AX 3000 Wi-Fi 6","upc":"790069474729","part":"M30/MME3","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":999,"rrp":1169},{"name":"Wireless Mesh AX 3000 Wi-Fi 6","upc":"790169007537","part":"DIR-X301/MNA3","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":899,"rrp":1049},{"name":"Wireless Mesh AX 3200 Wi-Fi 6","upc":"790069481161","part":"M32/MNA2","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":699,"rrp":829},{"name":"Wireless Mesh BE 9500 Wi-Fi 7","upc":"790069479199","part":"R95/MME","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":999,"rrp":1199},{"name":"Wireless Mesh BE 9500 Wi-Fi 7","upc":"790069479182","part":"M95/MME","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":999,"rrp":1199},{"name":"6 In 1 Type C Hub","upc":"790169007261","part":"DUB-C106","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":149,"rrp":169},{"name":"Wireless Mesh AX 6000 Wi-Fi 6","upc":"790069474736","part":"M60/MME","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":699,"rrp":799},{"name":"Wireless Mesh AX 6000 Wi-Fi 6","upc":"790069474750","part":"M60/MME3","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":1999,"rrp":2349},{"name":"Wireless AX 1800 Wi-Fi 6 Dual Band Business Cloud Access Points","upc":"790169007728","part":"DLA-X182","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":499,"rrp":579},{"name":"HDMI Cable","upc":"790169000859","part":"HCB-4AABLBR-50","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":549,"rrp":639},{"name":"5G Router","upc":"790069476037","part":"G530","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":999,"rrp":1199},{"name":"35W GaN Chargers","upc":"790169007384","part":"DPC-352","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":79,"rrp":89},{"name":"Type C to HDMI","upc":"790069444050","part":"DUB-V120","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":99,"rrp":109},{"name":"Wireless Mesh AX 5400 Wi-Fi 6E","upc":"790069474071","part":"DIR-XE5480/MNA3","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":1499,"rrp":1749},{"name":"65W GaN Chargers","upc":"790169007407","part":"DPC-652","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":99,"rrp":109},{"name":"Wireless Mesh BE 10000 Wi-Fi 7","upc":"790169007872","part":"DIR-BE981","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Launch Promotion","cur":799,"rrp":929},{"name":"5 Port Unmanged Gigabit Ethernet Switches","upc":"790069252679","part":"DGS-105/B","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":99,"rrp":119},{"name":"Wireless AX 3000 Wi-Fi 6 Dual Band Business Cloud Access Points","upc":"790169007490","part":"DLA-X303","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":599,"rrp":709},{"name":"16 Port Unmanged Gigabit Ethernet Switches","upc":"790069277238","part":"DGS-1016D/B","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":299,"rrp":329},{"name":"4G Mobile Router","upc":"790169007049","part":"DWR-933M/B1","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":199,"rrp":229},{"name":"Wireless AX 300 Wi-Fi 6 Nano USB Adapter","upc":"790169007124","part":"DWA-X131/EU","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":29,"rrp":39},{"name":"4G Mobile Router","upc":"790169004222","part":"DWR-930M/A2","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":129,"rrp":149},{"name":"4G Mobile Router","upc":"790169007834","part":"DWR-940M","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":229,"rrp":249},{"name":"4G Mobile Router","upc":"790169007902","part":"DWR-932M/C1","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":169,"rrp":199},{"name":"14 In 1 Type C Hub","upc":"790169007285","part":"DUB-C114","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":259,"rrp":299},{"name":"8 Port Unmanged Gigabit Ethernet Switches","upc":"790169007650","part":"DGS-108GL/F/B","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":169,"rrp":199},{"name":"16 Port Unmanged Gigabit Ethernet Switches","upc":"790069454370","part":"DGS-1016C/B","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":249,"rrp":299},{"name":"Wireless AX 6000 Wi-Fi 6","upc":"790069326264","part":"DIR-X6080Z","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":599,"rrp":699},{"name":"2 In 1 Type C Hub","upc":"790069457517","part":"DUB-E250/C","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":99,"rrp":119},{"name":"Wireless AC 1300 USB Adapter","upc":"790069454721","part":"DWA-185/DSNA","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":79,"rrp":89},{"name":"4G Router","upc":"790069479403","part":"G403C","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":229,"rrp":269},{"name":"5G CPE Router","upc":"790169007704","part":"DWR-8211V","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":1499,"rrp":1749},{"name":"Wireless AC 1200 Router","upc":"790169006455","part":"DIR-825M/C1","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":129,"rrp":149},{"name":"8 Port Unmanged Gigabit Ethernet Switches","upc":"7901690004628","part":"DGS-F108/B","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":129,"rrp":149},{"name":"Wireless AX 3000 Wi-Fi 6","upc":"790169006851","part":"DIR-X3010","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":269,"rrp":279},{"name":"Wireless AX 5400 Wi-Fi 6 Dual Band Business Cloud Access Points","upc":"790169007841","part":"DLA-X541","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":599,"rrp":699},{"name":"8 Port Unmanged Gigabit Ethernet Switches","upc":"790069378096","part":"DGS-108/B","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":169,"rrp":199},{"name":"5G Mobile Router","upc":"790169006523","part":"DWR-900V","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":1099,"rrp":1299},{"name":"2 Port KVM Switch","upc":"790169007209","part":"KVM-220HD","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":649,"rrp":749},{"name":"HDMI Cable","upc":"790169001139","part":"HCB-4AABLBRR-3","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":59,"rrp":69},{"name":"KVM Switch","upc":"790169007247","part":"DKVM-CU/B1","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":29,"rrp":39},{"name":"4G Mobile Router","upc":"790169005021","part":"DWR-933V","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":199,"rrp":239},{"name":"Wireless AC 750 Router","upc":"790069448362","part":"DIR-806A/ENA","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":89,"rrp":99},{"name":"HDMI Cable","upc":"790169000835","part":"HCB-4AABLBR-3","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":59,"rrp":69},{"name":"HDMI Cable","upc":"790169001115","part":"HCB-4AABLBRR-1-5","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":39,"rrp":49},{"name":"8 Port Unmanged Gigabit Ethernet Switches","upc":"790069364044","part":"DGS-1008A/B","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":79,"rrp":89},{"name":"24 Port Unmanged Gigabit Ethernet Switches","upc":"790069453922","part":"DGS-1024C/B","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":349,"rrp":409},{"name":"24 Port Unmanged Gigabit Ethernet Switches","upc":"790069277245","part":"DGS-1024D/B","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":349,"rrp":399},{"name":"5 Port Unmanged Gigabit Ethernet Switches","upc":"790169006769","part":"DGS-F105/B","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":99,"rrp":119},{"name":"Wireless AC 1200 Router","upc":"790169007315","part":"DIR-812M/BNA","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":99,"rrp":109},{"name":"Wireless AX 3000 Wi-Fi 6","upc":"201700001575","part":"DIR-X3000Z","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":329,"rrp":379},{"name":"2 Port KVM Switch","upc":"790169007339","part":"DKVM-210H/DSE","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":249,"rrp":299},{"name":"4 Port KVM Switch","upc":"790169007346","part":"DKVM-410H/DSE","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":399,"rrp":469},{"name":"4 Port KVM Switch","upc":"790169007230","part":"DKVM-4U/ME/C2","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":229,"rrp":269},{"name":"8 In 1 Type C Hub","upc":"790169007278","part":"DUB-C108","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":149,"rrp":169},{"name":"Wireless AC 600 USB Adapter","upc":"790169007094","part":"DWA-172/EU","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":49,"rrp":59},{"name":"Wireless AC 1300 Nano USB Adapter","upc":"790069448591","part":"DWA-181/NA","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Fast","cur":69,"rrp":79},{"name":"Wireless AC 1300 USB Adapter","upc":"790069394256","part":"DWA-182/DSNA","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":79,"rrp":89},{"name":"5G CPE Router","upc":"790169007698","part":"DWR-2000M/B1","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":1099,"rrp":1299},{"name":"HDMI Cable","upc":"790169000828","part":"HCB-4AABLBR-1-5","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":39,"rrp":49},{"name":"HDMI Cable","upc":"790169001122","part":"HCB-4AABLBRR-1-8","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":49,"rrp":59},{"name":"HDMI Cable","upc":"790169001146","part":"HCB-4AABLBRR-5","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":69,"rrp":79},{"name":"HDMI Cable","upc":"790069391309","part":"HCB-4ADWHIF-1-8","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":29,"rrp":39},{"name":"2 Port KVM Switch","upc":"790169007186","part":"KVM-210HP","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":149,"rrp":169},{"name":"2 Port KVM Switch","upc":"790069456077","part":"KVM-222/E","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":149,"rrp":169},{"name":"4 Port KVM Switch","upc":"790169007193","part":"KVM-410HP","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":229,"rrp":269},{"name":"Wireless Mesh AX 6000 Wi-Fi 6","upc":"790069474743","part":"M60/MME2","status":"Initial Listing","platforms":["Jarir Book Store","Noon","Amazon","Extra"],"type":"Common","remark":"Normal","cur":1349,"rrp":1599}];
+const DEFAULT_SETTINGS = {vat:15, ship:12, dist:15, fx:3.75, distName:"AMIT"};
+const DEFAULT_RETAILERS = [
+  {name:"Jarir Book Store", margin:40},
+  {name:"Noon", margin:40},
+  {name:"Amazon", margin:40},
+  {name:"Extra", margin:40}
+];
+const KEY = "distMarginCalc.v1";
+
+let state = load();
+function fresh(){
+  return {
+    settings: {...DEFAULT_SETTINGS},
+    retailers: DEFAULT_RETAILERS.map(r=>({...r})),
+    products: SEED_PRODUCTS.map((p,i)=>({id:"p"+(i+1), ...p, platforms:[...p.platforms]})),
+    nextId: SEED_PRODUCTS.length+1
+  };
+}
+function load(){
+  try{
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if(s && Array.isArray(s.products) && Array.isArray(s.retailers) && s.settings) return s;
+  }catch(e){}
+  return fresh();
+}
+let saveTimer;
+function save(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify(state));
+    const el=document.getElementById("savedMsg");
+    el.textContent="Saved "+new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  }catch(e){
+    document.getElementById("savedMsg").textContent="Could not save in this browser. Use Download backup.";
+  }
+}
+
+/* ---------- Excel formulas ----------
+   J  Ex VAT              = I - (I * $J$1)
+   K  after retailer      = J * (1 - $K$1)
+   L  after ship/customs  = K * (1 - $L$1)
+   M  after distributor   = L * (1 - $M$1)
+   N  billing (USD)       = M / 3.75
+*/
+function calc(rrp, retailerMarginPct){
+  const S = state.settings;
+  const I = +rrp || 0;
+  const J = I - (I * S.vat/100);
+  const K = J * (1 - retailerMarginPct/100);
+  const L = K * (1 - S.ship/100);
+  const M = L * (1 - S.dist/100);
+  const N = M / S.fx;
+  return {rrp:I, exVat:J, afterRet:K, afterShip:L, afterDist:M, billUsd:N,
+          retMargin:J-K, shipCost:K-L, distGp:L-M, distGpUsd:(L-M)/S.fx, vatAmt:I-J};
+}
+function retailerMargin(name){
+  const r = state.retailers.find(r=>r.name===name);
+  return r ? +r.margin : NaN;
+}
+function lines(products, platform){
+  const out=[];
+  for(const p of products){
+    for(const pl of p.platforms){
+      if(platform!=="__all" && pl!==platform) continue;
+      const m = retailerMargin(pl);
+      if(isNaN(m)) continue;
+      out.push({p, platform:pl, margin:m, c:calc(p.rrp, m)});
+    }
+  }
+  return out;
+}
+
+/* ---------- formatting ---------- */
+const nf2 = new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const nf0 = new Intl.NumberFormat("en-US",{maximumFractionDigits:0});
+const f2 = v => (v==null||v===""||isNaN(v)) ? "–" : nf2.format(v);
+const f0 = v => (v==null||isNaN(v)) ? "–" : nf0.format(v);
+const pct = v => (v==null||!isFinite(v)) ? "–" : (v*100).toFixed(1)+"%";
+const esc = s => String(s??"").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uniq = arr => [...new Set(arr)].filter(x=>x!==""&&x!=null).sort();
+
+/* ---------- tabs ---------- */
+document.getElementById("tabs").addEventListener("click", e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("active", x===b));
+  document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("active", s.id==="page-"+b.dataset.page));
+  renderAll();
+});
+
+/* ---------- filters ---------- */
+function fillSelect(id, values, allLabel){
+  const el=document.getElementById(id); const cur=el.value;
+  el.innerHTML = `<option value="__all">${allLabel}</option>` + values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  if([...el.options].some(o=>o.value===cur)) el.value=cur;
+}
+function refreshFilters(){
+  const P=state.products;
+  const plats = state.retailers.map(r=>r.name);
+  ["dPlat","cPlat"].forEach(id=>fillSelect(id, plats, "All platforms"));
+  ["dType","cType","mType"].forEach(id=>fillSelect(id, uniq(P.map(p=>p.type)), "All"));
+  ["dRemark","cRemark"].forEach(id=>fillSelect(id, uniq(P.map(p=>p.remark)), "All"));
+  ["dStatus","cStatus"].forEach(id=>fillSelect(id, uniq(P.map(p=>p.status)), "All"));
+}
+function filterProducts(prefix){
+  const g=id=>{const el=document.getElementById(prefix+id); return el?el.value:"__all";};
+  const t=g("Type"), r=g("Remark"), s=g("Status");
+  const qEl=document.getElementById(prefix+"Search"); const q=qEl?qEl.value.trim().toLowerCase():"";
+  return state.products.filter(p=>
+    (t==="__all"||p.type===t)&&(r==="__all"||p.remark===r)&&(s==="__all"||p.status===s)&&
+    (!q || (p.name+" "+p.part+" "+p.upc).toLowerCase().includes(q)));
+}
+
+/* ---------- tooltip ---------- */
+const tip=document.getElementById("tip");
+document.addEventListener("mousemove", e=>{
+  const t=e.target.closest("[data-tip]");
+  if(!t){tip.style.display="none";return;}
+  tip.innerHTML=t.getAttribute("data-tip");
+  tip.style.display="block";
+  const w=tip.offsetWidth, h=tip.offsetHeight;
+  let x=e.clientX+14, y=e.clientY+14;
+  if(x+w>innerWidth-8) x=e.clientX-w-14;
+  if(y+h>innerHeight-8) y=e.clientY-h-14;
+  tip.style.left=x+"px"; tip.style.top=y+"px";
+});
+
+/* ---------- dashboard ---------- */
+function productGroup(name){
+  const n=name.toLowerCase();
+  if(n.includes("mesh")) return "Wi-Fi Mesh";
+  if(n.includes("kvm")) return "KVM Switches";
+  if(n.includes("hdmi")) return "HDMI Cables";
+  if(n.includes("hub")) return "Type C Hubs";
+  if(n.includes("charger")) return "GaN Chargers";
+  if(n.includes("access point")) return "Access Points";
+  if(n.includes("usb adapter")||n.includes("adapter")) return "USB Adapters";
+  if(n.includes("ethernet switch")) return "Ethernet Switches";
+  if(n.includes("5g")||n.includes("4g")) return "4G / 5G Routers";
+  if(n.includes("router")||n.includes("wi-fi")) return "Wi-Fi Routers";
+  return "Other";
+}
+function renderDashboard(){
+  const plat=document.getElementById("dPlat").value;
+  const prods=filterProducts("d");
+  const L=lines(prods, plat);
+  const D=esc(state.settings.distName);
+  document.getElementById("dCount").textContent=`${prods.length} products · ${L.length} product-platform lines`;
+  const sum=k=>L.reduce((a,l)=>a+l.c[k],0);
+  const avg=k=>L.length?sum(k)/L.length:NaN;
+  const totRrp=sum("rrp"), totGp=sum("distGp"), totRet=sum("retMargin");
+  const withCur=prods.filter(p=>+p.cur>0);
+  const priceChange = withCur.length ? withCur.reduce((a,p)=>a+(p.rrp-p.cur)/p.cur,0)/withCur.length : NaN;
+  const k=[
+    ["Products", f0(prods.length), `${prods.filter(p=>p.type==="Exclusive").length} exclusive · ${prods.filter(p=>p.type!=="Exclusive").length} common`],
+    ["Average RRP (incl. VAT)", "SAR "+f2(avg("rrp")), "per product-platform line"],
+    [`Avg ${D} GP per unit`, "SAR "+f2(avg("distGp")), "USD "+f2(avg("distGpUsd"))],
+    [`Total ${D} GP (1 unit each)`, "SAR "+f0(totGp), pct(totRrp?totGp/totRrp:NaN)+" of RRP"],
+    ["Avg retailer margin per unit", "SAR "+f2(avg("retMargin")), pct(totRrp?totRet/totRrp:NaN)+" of RRP"],
+    [`Total billing to ${D}`, "USD "+f0(sum("billUsd")), "1 unit of each line"],
+    ["Avg change vs current price", pct(priceChange), `${withCur.filter(p=>p.rrp>p.cur).length} up · ${withCur.filter(p=>p.rrp<p.cur).length} down · ${withCur.filter(p=>p.rrp==p.cur).length} same`]
+  ];
+  document.getElementById("kpis").innerHTML=k.map(([a,b,c])=>`<div class="kpi"><div class="label">${a}</div><div class="value">${b}</div><div class="note">${c}</div></div>`).join("");
+
+  // platform table
+  const plats = state.retailers.map(r=>r.name).filter(n=>plat==="__all"||n===plat);
+  const rows = plats.map(n=>{
+    const ll=L.filter(l=>l.platform===n);
+    const s=k=>ll.reduce((a,l)=>a+l.c[k],0);
+    return {n, m:retailerMargin(n), cnt:ll.length, rrp:s("rrp"), ex:s("exVat"), ret:s("retMargin"), ship:s("shipCost"), gp:s("distGp"), bill:s("billUsd"), sell:s("afterRet")};
+  });
+  const T=rows.reduce((a,r)=>{for(const k of ["cnt","rrp","ex","ret","ship","gp","bill","sell"]) a[k]=(a[k]||0)+r[k]; return a;},{});
+  document.getElementById("platTable").innerHTML=`<thead><tr><th class="nosort">Platform</th><th class="num nosort">Retailer margin %</th><th class="num nosort">Products</th><th class="num nosort">RRP total</th><th class="num nosort">Ex VAT total</th><th class="num nosort">Retailer margin</th><th class="num nosort">Retailer buy price total</th><th class="num nosort">Shipping &amp; customs</th><th class="num nosort hl">${D} GP</th><th class="num nosort">${D} GP % of RRP</th><th class="num nosort">Avg ${D} GP / unit</th><th class="num nosort">Billing to ${D} (USD)</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr><td>${esc(r.n)}</td><td class="num">${f2(r.m)}%</td><td class="num">${r.cnt}</td><td class="num">${f2(r.rrp)}</td><td class="num">${f2(r.ex)}</td><td class="num">${f2(r.ret)}</td><td class="num">${f2(r.sell)}</td><td class="num">${f2(r.ship)}</td><td class="num hl">${f2(r.gp)}</td><td class="num">${pct(r.rrp?r.gp/r.rrp:NaN)}</td><td class="num">${f2(r.cnt?r.gp/r.cnt:NaN)}</td><td class="num">${f2(r.bill)}</td></tr>`).join("")}</tbody>
+  <tfoot><tr><td>Total</td><td></td><td class="num">${T.cnt||0}</td><td class="num">${f2(T.rrp)}</td><td class="num">${f2(T.ex)}</td><td class="num">${f2(T.ret)}</td><td class="num">${f2(T.sell)}</td><td class="num">${f2(T.ship)}</td><td class="num hl">${f2(T.gp)}</td><td class="num">${pct(T.rrp?T.gp/T.rrp:NaN)}</td><td class="num">${f2(T.cnt?T.gp/T.cnt:NaN)}</td><td class="num">${f2(T.bill)}</td></tr></tfoot>`;
+
+  stackedBars("chartPlat", rows.map(r=>({label:r.n, parts:[r.ret, r.gp, r.ship], tip:`<b>${esc(r.n)}</b> (${r.cnt} products)<br>Retailer margin: SAR ${f2(r.ret)}<br>${D} GP: SAR ${f2(r.gp)}<br>Shipping &amp; customs: SAR ${f2(r.ship)}`})), ["var(--s1)","var(--s2)","var(--s3)"]);
+
+  // top products by GP per unit (best line per product)
+  const best={};
+  for(const l of L){ if(!best[l.p.id]||l.c.distGp>best[l.p.id].c.distGp) best[l.p.id]=l; }
+  const top=Object.values(best).sort((a,b)=>b.c.distGp-a.c.distGp).slice(0,10);
+  document.getElementById("topHint").textContent = plat==="__all" ? "Uses each product's best platform." : "On "+plat+".";
+  hBars("chartTop", top.map(l=>({label:l.p.part, value:l.c.distGp, tip:`<b>${esc(l.p.part)}</b><br>${esc(l.p.name)}<br>RRP SAR ${f2(l.c.rrp)} on ${esc(l.platform)}<br>${D} GP: SAR ${f2(l.c.distGp)} (USD ${f2(l.c.distGpUsd)})`})), "var(--s2)", v=>"SAR "+f2(v));
+
+  // groups
+  const g={};
+  for(const l of L){ const k=productGroup(l.p.name); (g[k]=g[k]||{gp:0,n:0,ids:new Set()}); g[k].gp+=l.c.distGp; g[k].n++; g[k].ids.add(l.p.id); }
+  const ga=Object.entries(g).sort((a,b)=>b[1].gp-a[1].gp);
+  hBars("chartGroup", ga.map(([k,v])=>({label:k, value:v.gp, tip:`<b>${esc(k)}</b><br>${v.ids.size} products, ${v.n} lines<br>${D} GP total: SAR ${f2(v.gp)}<br>Avg per unit: SAR ${f2(v.gp/v.n)}`})), "var(--s1)", v=>"SAR "+f0(v));
+
+  // split of average RRP
+  const n=L.length||1;
+  const parts=[["VAT",sum("vatAmt")/n,"#9aa5b5"],["Retailer margin",totRet/n,"var(--s1)"],["Shipping & customs",sum("shipCost")/n,"var(--s3)"],[`${state.settings.distName} GP`,totGp/n,"var(--s2)"],[`Billing to ${state.settings.distName}`,sum("afterDist")/n,"#14233b"]];
+  splitBar("chartSplit", parts, sum("rrp")/n);
+}
+
+function svgSize(id, h){
+  const el=document.getElementById(id); const w=Math.max(320, el.clientWidth||el.parentNode.clientWidth-36);
+  el.setAttribute("viewBox",`0 0 ${w} ${h}`); el.setAttribute("height",h); return [el,w];
+}
+function hBars(id, data, color, fmt){
+  const rowH=26, labelW=150, h=Math.max(60, data.length*rowH+10);
+  const [el,w]=svgSize(id,h);
+  if(!data.length){el.innerHTML=`<text x="10" y="30">No data for this filter</text>`;return;}
+  const max=Math.max(...data.map(d=>d.value),1), avail=w-labelW-90;
+  el.innerHTML=data.map((d,i)=>{
+    const y=i*rowH+4, bw=Math.max(2,d.value/max*avail);
+    return `<g data-tip="${esc(d.tip)}"><rect x="0" y="${y-2}" width="${w}" height="${rowH}" fill="transparent"/>
+      <text x="${labelW-8}" y="${y+14}" text-anchor="end">${esc(d.label.length>22?d.label.slice(0,21)+"…":d.label)}</text>
+      <rect x="${labelW}" y="${y+3}" width="${bw}" height="16" rx="4" fill="${color}"/>
+      <text class="lbl" x="${labelW+bw+6}" y="${y+15}">${fmt(d.value)}</text></g>`;
+  }).join("");
+}
+function stackedBars(id, data, colors){
+  const rowH=34, labelW=130, h=Math.max(60,data.length*rowH+10);
+  const [el,w]=svgSize(id,h);
+  if(!data.length){el.innerHTML=`<text x="10" y="30">No data for this filter</text>`;return;}
+  const max=Math.max(...data.map(d=>d.parts.reduce((a,b)=>a+b,0)),1), avail=w-labelW-90;
+  el.innerHTML=data.map((d,i)=>{
+    const y=i*rowH+4; let x=labelW; const tot=d.parts.reduce((a,b)=>a+b,0);
+    const segs=d.parts.map((v,j)=>{const bw=v/max*avail; const s=`<rect x="${x}" y="${y+4}" width="${Math.max(0,bw-2)}" height="20" rx="3" fill="${colors[j]}"/>`; x+=bw; return s;}).join("");
+    return `<g data-tip="${esc(d.tip)}"><rect x="0" y="${y}" width="${w}" height="${rowH}" fill="transparent"/>
+      <text x="${labelW-8}" y="${y+18}" text-anchor="end">${esc(d.label)}</text>${segs}
+      <text class="lbl" x="${x+6}" y="${y+18}">${f0(tot)}</text></g>`;
+  }).join("");
+}
+function splitBar(id, parts, rrp){
+  const h=150; const [el,w]=svgSize(id,h);
+  if(!rrp){el.innerHTML=`<text x="10" y="30">No data for this filter</text>`;return;}
+  let x=0; const bw=w-4;
+  const segs=parts.map(([lab,v,col],i)=>{
+    const sw=v/rrp*bw; const s=`<g data-tip="<b>${esc(lab)}</b><br>SAR ${f2(v)} (${pct(v/rrp)} of RRP)"><rect x="${x}" y="20" width="${Math.max(0,sw-2)}" height="34" rx="4" fill="${col}"/></g>`;
+    x+=sw; return s;
+  }).join("");
+  const legend=parts.map(([lab,v,col],i)=>`<g transform="translate(${(i%3)*Math.floor(w/3)},${76+Math.floor(i/3)*36})"><rect width="10" height="10" y="2" rx="2" fill="${col}"/><text x="16" y="11">${esc(lab)}</text><text class="lbl" x="16" y="27">SAR ${f2(v)} · ${pct(v/rrp)}</text></g>`).join("");
+  el.innerHTML=`<text x="0" y="12">Average RRP: SAR ${f2(rrp)}</text>`+segs+legend;
+}
+
+/* ---------- calculator ---------- */
+let calcSort={k:null,dir:1};
+const calcCols=[
+  {k:"name",h:"Item name",get:l=>l.p.name,cls:"name"},
+  {k:"upc",h:"UPC",get:l=>l.p.upc},
+  {k:"part",h:"Part Number",get:l=>l.p.part},
+  {k:"status",h:"Status",get:l=>l.p.status},
+  {k:"platform",h:"Platform",get:l=>l.platform},
+  {k:"type",h:"Exclusive / Common",get:l=>l.p.type,html:l=>`<span class="tag ${l.p.type==="Exclusive"?"excl":""}">${esc(l.p.type)}</span>`},
+  {k:"remark",h:"Brand remark",get:l=>l.p.remark,html:l=>`<span class="tag ${/promo/i.test(l.p.remark)?"promo":/fast/i.test(l.p.remark)?"fast":""}">${esc(l.p.remark)}</span>`},
+  {k:"cur",h:"Current Pricing",f:"H",num:1,get:l=>(l.p.cur===""||l.p.cur==null)?NaN:+l.p.cur},
+  {k:"rrp",h:"New Pricing (RRP)",f:"I",num:1,get:l=>l.c.rrp,edit:"rrp"},
+  {k:"chg",h:"Change vs current",num:1,get:l=>+l.p.cur>0?(l.c.rrp-l.p.cur)/l.p.cur:NaN,fmt:v=>isFinite(v)?`<span class="${v>0?"up":v<0?"down":""}">${pct(v)}</span>`:"–"},
+  {k:"exVat",h:"Ex VAT",f:"J",num:1,get:l=>l.c.exVat},
+  {k:"margin",h:"Retailer margin %",num:1,get:l=>l.margin,fmt:v=>f2(v)+"%"},
+  {k:"retMargin",h:"Retailer margin (SAR)",num:1,get:l=>l.c.retMargin},
+  {k:"afterRet",h:"Retailer buy price",f:"K",num:1,get:l=>l.c.afterRet},
+  {k:"afterShip",h:"After shipping & customs",f:"L",num:1,get:l=>l.c.afterShip},
+  {k:"afterDist",h:"After distributor margin",f:"M",num:1,get:l=>l.c.afterDist},
+  {k:"billUsd",h:"Billing to distributor (USD)",f:"N",num:1,get:l=>l.c.billUsd},
+  {k:"distGp",h:"Distributor GP (SAR)",f:"L − M",num:1,get:l=>l.c.distGp,hl:1},
+  {k:"distGpUsd",h:"Distributor GP (USD)",num:1,get:l=>l.c.distGpUsd,hl:1},
+  {k:"gpPct",h:"Distributor GP % of RRP",num:1,get:l=>l.c.rrp?l.c.distGp/l.c.rrp:NaN,fmt:pct,hl:1}
+];
+function colHead(c){
+  const D=state.settings.distName;
+  return c.h.replace("distributor",D).replace("Distributor",D);
+}
+function calcLines(){
+  const plat=document.getElementById("cPlat").value;
+  let L=lines(filterProducts("c"), plat);
+  if(calcSort.k){const c=calcCols.find(c=>c.k===calcSort.k); L.sort((a,b)=>{const x=c.get(a),y=c.get(b); return (typeof x==="number"&&typeof y==="number"?(isNaN(x)?-Infinity:x)-(isNaN(y)?-Infinity:y):String(x).localeCompare(String(y)))*calcSort.dir;});}
+  return L;
+}
+function renderCalc(){
+  const S=state.settings;
+  document.getElementById("flow").innerHTML=[
+    ["RRP incl. VAT","I"],["− VAT "+S.vat+"%","J Ex VAT"],["− retailer margin (per platform)","K Retailer buy price"],["− shipping & customs "+S.ship+"%","L"],["− "+esc(S.distName)+" margin "+S.dist+"%","M"],["÷ "+S.fx,"N Billing in USD"]
+  ].map(([a,b],i)=>(i?'<span class="arrow">→</span>':'')+`<span class="step"><b>${esc(b)}</b>${esc(a)}</span>`).join("")+`<span class="arrow">·</span><span class="step"><b>${esc(S.distName)} GP</b>L − M</span>`;
+  const L=calcLines();
+  const head=`<thead><tr>${calcCols.map(c=>`<th class="${c.num?"num":""} ${c.hl?"hl":""}" data-k="${c.k}">${esc(colHead(c))}${calcSort.k===c.k?(calcSort.dir>0?" ▲":" ▼"):""}${c.f?`<span class="f">Excel ${esc(c.f)}</span>`:""}</th>`).join("")}<th class="nosort"></th></tr></thead>`;
+  const body=L.length?L.map(l=>`<tr>${calcCols.map(c=>{
+      const v=c.get(l);
+      let inner = c.edit ? `<input class="cell" type="number" step="0.01" data-id="${l.p.id}" data-f="rrp" value="${l.p.rrp}">` : c.html ? c.html(l) : c.fmt ? c.fmt(v) : c.num ? f2(v) : esc(v);
+      return `<td class="${c.num?"num":""} ${c.cls||""} ${c.hl?"hl":""}">${inner}</td>`;}).join("")}
+      <td><button class="btn small" data-edit="${l.p.id}">Edit</button></td></tr>`).join("")
+    : `<tr><td colspan="${calcCols.length+1}" class="empty">No products match these filters.</td></tr>`;
+  const tot=k=>L.reduce((a,l)=>a+l.c[k],0);
+  const foot=L.length?`<tfoot><tr>${calcCols.map(c=>{
+    const sumK={rrp:"rrp",exVat:"exVat",retMargin:"retMargin",afterRet:"afterRet",afterShip:"afterShip",afterDist:"afterDist",billUsd:"billUsd",distGp:"distGp",distGpUsd:"distGpUsd"}[c.k];
+    if(c.k==="name") return `<td>Total (${L.length} lines)</td>`;
+    if(c.k==="gpPct") return `<td class="num hl">${pct(tot("distGp")/tot("rrp"))}</td>`;
+    return `<td class="num ${c.hl?"hl":""}">${sumK?f2(tot(sumK)):""}</td>`;}).join("")}<td></td></tr></tfoot>`:"";
+  document.getElementById("calcTable").innerHTML=head+"<tbody>"+body+"</tbody>"+foot;
+  document.getElementById("cCount").textContent=`${L.length} lines. Edit the RRP directly in the table, or use Edit for the other fields.`;
+}
+document.getElementById("calcTable").addEventListener("click",e=>{
+  const th=e.target.closest("th[data-k]");
+  if(th){const k=th.dataset.k; calcSort = calcSort.k===k?{k,dir:-calcSort.dir}:{k,dir:1}; renderCalc(); return;}
+  const b=e.target.closest("[data-edit]"); if(b) openItem(b.dataset.edit);
+});
+document.getElementById("calcTable").addEventListener("change",e=>{
+  const i=e.target.closest("input[data-id]"); if(!i) return;
+  const p=state.products.find(p=>p.id===i.dataset.id); if(!p) return;
+  const v=parseFloat(i.value); if(!isFinite(v)||v<0){i.value=p.rrp;return;}
+  p.rrp=v; save(); renderCalc();
+});
+["cPlat","cType","cRemark","cStatus"].forEach(id=>document.getElementById(id).addEventListener("change",renderCalc));
+document.getElementById("cSearch").addEventListener("input",renderCalc);
+["dPlat","dType","dRemark","dStatus"].forEach(id=>document.getElementById(id).addEventListener("change",renderDashboard));
+document.getElementById("calcCsv").addEventListener("click",()=>{
+  const L=calcLines(); const D=state.settings.distName;
+  const cols=calcCols;
+  const rows=[cols.map(colHead)].concat(L.map(l=>cols.map(c=>{const v=c.get(l); return typeof v==="number"?(isFinite(v)?(c.k==="chg"||c.k==="gpPct"?+(v*100).toFixed(4):+v.toFixed(4)):""):v;})));
+  downloadCsv(rows,"price-calculator.csv");
+});
+
+/* ---------- item dialog ---------- */
+const dlg=document.getElementById("itemDlg"), form=document.getElementById("itemForm");
+let editingId=null;
+function openItem(id){
+  editingId=id||null;
+  const p=id?state.products.find(p=>p.id===id):{name:"",part:"",upc:"",status:"New Listing",type:"Common",remark:"Normal",cur:"",rrp:"",platforms:state.retailers.map(r=>r.name)};
+  document.getElementById("itemDlgTitle").textContent=id?"Edit item":"Add item";
+  document.getElementById("itemDelete").style.display=id?"":"none";
+  for(const k of ["name","part","upc","status","type","remark","cur","rrp"]) form.elements[k].value=p[k]??"";
+  document.getElementById("platChecks").innerHTML=state.retailers.map(r=>`<label><input type="checkbox" value="${esc(r.name)}" ${p.platforms.includes(r.name)?"checked":""}> ${esc(r.name)}</label>`).join("");
+  document.getElementById("statusList").innerHTML=uniq(state.products.map(p=>p.status)).map(v=>`<option value="${esc(v)}">`).join("");
+  document.getElementById("remarkList").innerHTML=uniq(state.products.map(p=>p.remark)).map(v=>`<option value="${esc(v)}">`).join("");
+  dlg.showModal();
+}
+document.getElementById("addItemBtn").addEventListener("click",()=>openItem(null));
+dlg.addEventListener("close",()=>{
+  const act=dlg.returnValue;
+  if(act==="delete"&&editingId){
+    const p=state.products.find(p=>p.id===editingId);
+    if(confirm(`Delete ${p.part} (${p.name})?`)){ state.products=state.products.filter(x=>x.id!==editingId); save(); refreshFilters(); renderAll(); }
+    return;
+  }
+  if(act!=="save") return;
+  const F=form.elements;
+  const data={name:F.name.value.trim(),part:F.part.value.trim(),upc:F.upc.value.trim(),status:F.status.value.trim(),type:F.type.value,remark:F.remark.value.trim(),
+    cur:F.cur.value===""?"":+F.cur.value, rrp:+F.rrp.value,
+    platforms:[...document.querySelectorAll("#platChecks input:checked")].map(i=>i.value)};
+  if(editingId){ Object.assign(state.products.find(p=>p.id===editingId),data); }
+  else { state.products.push({id:"p"+(state.nextId++),...data}); }
+  save(); refreshFilters(); renderAll();
+});
+document.getElementById("itemForm").addEventListener("submit",e=>{
+  if(e.submitter&&e.submitter.value==="save"&&!document.querySelector("#platChecks input:checked")){
+    e.preventDefault(); alert("Tick at least one platform for this item.");
+  }
+});
+
+/* ---------- retailers ---------- */
+function renderRetailers(){
+  const D=esc(state.settings.distName);
+  const sample=1000;
+  document.getElementById("retTable").innerHTML=`<thead><tr><th class="nosort">Retailer / platform</th><th class="nosort num">Retailer margin %</th><th class="nosort num">Products listed</th><th class="nosort num">On SAR ${sample} RRP: retailer margin</th><th class="nosort num">${D} GP</th><th class="nosort"></th></tr></thead><tbody>`+
+  state.retailers.map((r,i)=>{const c=calc(sample,r.margin); const n=state.products.filter(p=>p.platforms.includes(r.name)).length;
+    return `<tr><td><input class="cellname" type="text" data-ri="${i}" data-f="name" value="${esc(r.name)}"></td>
+    <td class="num"><input class="cell" type="number" step="0.1" data-ri="${i}" data-f="margin" value="${r.margin}"></td>
+    <td class="num">${n}</td><td class="num">${f2(c.retMargin)}</td><td class="num">${f2(c.distGp)}</td>
+    <td><button class="btn small danger" data-rdel="${i}">Remove</button></td></tr>`;}).join("")+"</tbody>";
+}
+document.getElementById("retTable").addEventListener("change",e=>{
+  const i=e.target.closest("[data-ri]"); if(!i) return;
+  const r=state.retailers[+i.dataset.ri];
+  if(i.dataset.f==="margin"){const v=parseFloat(i.value); if(!isFinite(v)||v<0||v>=100){i.value=r.margin;return;} r.margin=v;}
+  else{
+    const nn=i.value.trim(); if(!nn||state.retailers.some(x=>x!==r&&x.name===nn)){i.value=r.name;return;}
+    state.products.forEach(p=>{p.platforms=p.platforms.map(x=>x===r.name?nn:x);}); r.name=nn; refreshFilters();
+  }
+  save(); renderRetailers();
+});
+document.getElementById("retTable").addEventListener("click",e=>{
+  const b=e.target.closest("[data-rdel]"); if(!b) return;
+  const r=state.retailers[+b.dataset.rdel];
+  const n=state.products.filter(p=>p.platforms.includes(r.name)).length;
+  if(!confirm(`Remove ${r.name}? It will be taken off the ${n} products listed on it.`)) return;
+  state.products.forEach(p=>{p.platforms=p.platforms.filter(x=>x!==r.name);});
+  state.retailers.splice(+b.dataset.rdel,1); save(); refreshFilters(); renderRetailers();
+});
+document.getElementById("addRetBtn").addEventListener("click",()=>{
+  const n=document.getElementById("newRetName").value.trim(), m=parseFloat(document.getElementById("newRetMargin").value);
+  if(!n){alert("Enter the retailer name.");return;}
+  if(state.retailers.some(r=>r.name===n)){alert("That retailer is already listed.");return;}
+  if(!isFinite(m)||m<0||m>=100){alert("Enter a margin between 0 and 99.9.");return;}
+  state.retailers.push({name:n,margin:m}); document.getElementById("newRetName").value="";
+  save(); refreshFilters(); renderRetailers();
+  alert(`${n} added. Open a product with Edit in the Price Calculator to list it on ${n}, or import a CSV.`);
+});
+
+/* ---------- master price list ---------- */
+function masterRows(){
+  const q=document.getElementById("mSearch").value.trim().toLowerCase(), t=document.getElementById("mType").value;
+  return state.products.filter(p=>(t==="__all"||p.type===t)&&(!q||(p.name+" "+p.part+" "+p.upc).toLowerCase().includes(q)));
+}
+function renderMaster(){
+  const D=esc(state.settings.distName), R=state.retailers;
+  const P=masterRows();
+  const ref=R.length?R[0].margin:0;
+  document.getElementById("masterTable").innerHTML=`<thead><tr><th class="nosort">Part Number</th><th class="nosort">UPC</th><th class="nosort">Item name</th><th class="nosort">Status</th><th class="nosort">Excl. / Common</th><th class="nosort num">Current price</th><th class="nosort num">RRP incl. VAT</th><th class="nosort num">Ex VAT</th>${R.map(r=>`<th class="nosort num">${esc(r.name)} buy price<span class="f">margin ${f2(r.margin)}%</span></th>`).join("")}${R.map(r=>`<th class="nosort num hl">${D} GP on ${esc(r.name)}</th>`).join("")}${R.map(r=>`<th class="nosort num">Billing USD (${esc(r.name)})</th>`).join("")}</tr></thead><tbody>`+
+  (P.length?P.map(p=>{const cs=R.map(r=>p.platforms.includes(r.name)?calc(p.rrp,r.margin):null); const c0=calc(p.rrp,0);
+    return `<tr><td>${esc(p.part)}</td><td>${esc(p.upc)}</td><td class="name">${esc(p.name)}</td><td>${esc(p.status)}</td><td>${esc(p.type)}</td><td class="num">${f2(p.cur)}</td><td class="num">${f2(p.rrp)}</td><td class="num">${f2(c0.exVat)}</td>${cs.map(c=>`<td class="num">${c?f2(c.afterRet):"–"}</td>`).join("")}${cs.map(c=>`<td class="num hl">${c?f2(c.distGp):"–"}</td>`).join("")}${cs.map(c=>`<td class="num">${c?f2(c.billUsd):"–"}</td>`).join("")}</tr>`;}).join("")
+   :`<tr><td colspan="${8+R.length*3}" class="empty">No products match.</td></tr>`)+"</tbody>";
+}
+document.getElementById("mSearch").addEventListener("input",renderMaster);
+document.getElementById("mType").addEventListener("change",renderMaster);
+document.getElementById("mPrint").addEventListener("click",()=>{
+  const s=document.getElementById("page-master"); s.classList.add("printing"); window.print(); s.classList.remove("printing");
+});
+document.getElementById("mCsv").addEventListener("click",()=>{
+  const R=state.retailers, D=state.settings.distName;
+  const head=["Part Number","UPC","Item name","Status","Exclusive / Common","Brand remark","Current Pricing","RRP incl VAT","Ex VAT",...R.map(r=>`${r.name} buy price`),...R.map(r=>`${D} GP on ${r.name}`),...R.map(r=>`Billing USD (${r.name})`)];
+  const rows=masterRows().map(p=>{const cs=R.map(r=>p.platforms.includes(r.name)?calc(p.rrp,r.margin):null);
+    return [p.part,p.upc,p.name,p.status,p.type,p.remark,p.cur,p.rrp,+calc(p.rrp,0).exVat.toFixed(4),...cs.map(c=>c?+c.afterRet.toFixed(4):""),...cs.map(c=>c?+c.distGp.toFixed(4):""),...cs.map(c=>c?+c.billUsd.toFixed(4):"")];});
+  downloadCsv([head,...rows],"master-price-list.csv");
+});
+
+/* ---------- settings ---------- */
+const setMap={sVat:"vat",sShip:"ship",sDist:"dist",sFx:"fx",sDistName:"distName"};
+function renderSettings(){ for(const [id,k] of Object.entries(setMap)) document.getElementById(id).value=state.settings[k]; }
+for(const [id,k] of Object.entries(setMap)){
+  document.getElementById(id).addEventListener("change",e=>{
+    if(k==="distName"){ state.settings[k]=e.target.value.trim()||"Distributor"; }
+    else{ const v=parseFloat(e.target.value); const bad=!isFinite(v)||v<0||(k!=="fx"&&v>=100)||(k==="fx"&&v===0); if(bad){e.target.value=state.settings[k];return;} state.settings[k]=v; }
+    save();
+  });
+}
+document.getElementById("resetSettings").addEventListener("click",()=>{state.settings={...DEFAULT_SETTINGS}; save(); renderSettings();});
+document.getElementById("resetAll").addEventListener("click",()=>{
+  if(!confirm("Replace all products, retailers and settings with the original Excel data? Download a backup first if you want to keep your changes.")) return;
+  state=fresh(); save(); refreshFilters(); renderAll();
+});
+document.getElementById("backupBtn").addEventListener("click",()=>{
+  download(new Blob([JSON.stringify(state,null,1)],{type:"application/json"}), "margin-calculator-backup-"+new Date().toISOString().slice(0,10)+".json");
+});
+document.getElementById("restoreFile").addEventListener("change",async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ const s=JSON.parse(await f.text());
+    if(!s||!Array.isArray(s.products)||!Array.isArray(s.retailers)||!s.settings) throw 0;
+    state=s; save(); refreshFilters(); renderAll(); alert(`Loaded ${s.products.length} products and ${s.retailers.length} retailers.`);
+  }catch(err){ alert("That file is not a backup from this calculator."); }
+  e.target.value="";
+});
+const CSV_HEAD=["Item name","UPC","Part Number","Status","Listed Platforms","Exclusive / Common","Brand remark","Current Pricing","New Pricing"];
+document.getElementById("templateCsv").addEventListener("click",()=>downloadCsv([CSV_HEAD,["Example router","790000000000","ABC-123","New Listing","Jarir Book Store / Noon / Amazon / Extra","Common","Normal","199","229"]],"products-template.csv"));
+document.getElementById("importCsv").addEventListener("change",async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rows=parseCsv(await f.text()); e.target.value="";
+  if(rows.length<2){alert("The file has no rows.");return;}
+  const h=rows[0].map(x=>x.trim().toLowerCase());
+  const idx=n=>h.indexOf(n.toLowerCase());
+  const need=["Item name","Part Number","New Pricing"]; if(need.some(n=>idx(n)<0)){alert("The CSV needs these columns: "+CSV_HEAD.join(", "));return;}
+  let added=0, updated=0;
+  for(const r of rows.slice(1)){
+    const g=n=>{const i=idx(n); return i<0?"":(r[i]||"").trim();};
+    if(!g("Part Number")||!g("Item name")) continue;
+    const plats=g("Listed Platforms").split("/").map(s=>s.trim()).filter(Boolean);
+    for(const pl of plats) if(!state.retailers.some(x=>x.name===pl)) state.retailers.push({name:pl,margin:40});
+    const data={name:g("Item name"),upc:g("UPC"),part:g("Part Number"),status:g("Status")||"New Listing",type:g("Exclusive / Common")||"Common",remark:g("Brand remark")||"Normal",
+      cur:g("Current Pricing")===""?"":+g("Current Pricing").replace(/,/g,""), rrp:+g("New Pricing").replace(/,/g,"")||0, platforms:plats.length?plats:state.retailers.map(r=>r.name)};
+    const ex=state.products.find(p=>p.part===data.part);
+    if(ex){Object.assign(ex,data);updated++;} else {state.products.push({id:"p"+(state.nextId++),...data});added++;}
+  }
+  save(); refreshFilters(); renderAll(); alert(`${added} products added, ${updated} updated.`);
+});
+
+/* ---------- file helpers ---------- */
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+function downloadCsv(rows,name){
+  const s=rows.map(r=>r.map(v=>{v=v==null?"":String(v); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",")).join("\r\n");
+  download(new Blob(["﻿"+s],{type:"text/csv"}),name);
+}
+function parseCsv(t){
+  t=t.replace(/^﻿/,""); const rows=[]; let row=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true; else if(c===','){row.push(f);f="";} else if(c==='\n'||c==='\r'){ if(c==='\r'&&t[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=""; } else f+=c;
+  }
+  if(f!==""||row.length){row.push(f);rows.push(row);}
+  return rows.filter(r=>r.some(x=>x.trim()!==""));
+}
+
+/* ---------- render ---------- */
+function renderAll(){
+  const a=document.querySelector("section.page.active").id.replace("page-","");
+  if(a==="dashboard") renderDashboard();
+  if(a==="calc") renderCalc();
+  if(a==="retailers") renderRetailers();
+  if(a==="master") renderMaster();
+  if(a==="settings") renderSettings();
+}
+let rT; addEventListener("resize",()=>{clearTimeout(rT); rT=setTimeout(()=>{if(document.getElementById("page-dashboard").classList.contains("active")) renderDashboard();},150);});
+refreshFilters(); renderAll();
+</script>
+</body>
+</html>
